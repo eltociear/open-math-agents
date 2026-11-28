@@ -8719,7 +8719,6 @@ end
 section
 /- Based on OpenAI math, Apache-2.0, 3344da59991ed94f9ba711217b29c1d760badfa6. -/
 namespace OAI.CycleClique.Edit.Word
-set_option maxHeartbeats 800000 in
 theorem sound {k t L e n B Q i j d R : Nat} {q : Finset Nat} {E : List (Nat × Nat)}
     (base : AllEdges n B q E) (qb : ∀ x ∈ q, x<n) (mask : ∀ x, Q.testBit x ↔ x∈q)
     (ok : wordOK k t L e n B Q i j d R) (M : y4) :
@@ -9457,242 +9456,124 @@ namespace OAI.CycleClique
 open OAI.CycleClique.Compact OAI.CycleClique.Edit
 section
 noncomputable def b234:List y6:=eval% yf 17 8 h17_8 0 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb234:b234.all (y1 17 8):=by decide +kernel
 noncomputable def b235:List y6:=eval% yf 17 8 h17_8 16 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb235:b235.all (y1 17 8):=by decide +kernel
 noncomputable def b236:List y6:=eval% yf 17 8 h17_8 32 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb236:b236.all (y1 17 8):=by decide +kernel
 noncomputable def b237:List y6:=eval% yf 17 8 h17_8 48 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb237:b237.all (y1 17 8):=by decide +kernel
 noncomputable def b238:List y6:=eval% yf 17 8 h17_8 64 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb238:b238.all (y1 17 8):=by decide +kernel
 noncomputable def b239:List y6:=eval% yf 17 8 h17_8 80 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb239:b239.all (y1 17 8):=by decide +kernel
 noncomputable def b240:List y6:=eval% yf 17 8 h17_8 96 2
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb240:b240.all (y1 17 8):=by decide +kernel
 noncomputable def b241:List y6:=eval% yf 17 8 h17_8 98 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb241:b241.all (y1 17 8) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b242:List y6:=eval% yf 17 8 h17_8 99 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb242:b242.all (y1 17 8):=by decide +kernel
 noncomputable def b243:List y6:=eval% yf 17 8 h17_8 115 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb243:b243.all (y1 17 8):=by decide +kernel
 noncomputable def b244:List y6:=eval% yf 17 8 h17_8 131 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb244:b244.all (y1 17 8):=by decide +kernel
 noncomputable def b245:List y6:=eval% yf 17 8 h17_8 147 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb245:b245.all (y1 17 8):=by decide +kernel
 noncomputable def b246:List y6:=eval% yf 17 8 h17_8 163 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb246:b246.all (y1 17 8):=by decide +kernel
 noncomputable def b247:List y6:=eval% yf 17 8 h17_8 179 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb247:b247.all (y1 17 8):=by decide +kernel
 noncomputable def b248:List y6:=eval% yf 17 8 h17_8 195 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb248:b248.all (y1 17 8):=by decide +kernel
 noncomputable def b249:List y6:=eval% yf 17 8 h17_8 211 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb249:b249.all (y1 17 8):=by decide +kernel
 noncomputable def b250:List y6:=eval% yf 17 8 h17_8 227 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb250:b250.all (y1 17 8):=by decide +kernel
 noncomputable def b251:List y6:=eval% yf 17 8 h17_8 243 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb251:b251.all (y1 17 8):=by decide +kernel
 noncomputable def b252:List y6:=eval% yf 17 8 h17_8 259 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb252:b252.all (y1 17 8):=by decide +kernel
 noncomputable def b253:List y6:=eval% yf 17 8 h17_8 275 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb253:b253.all (y1 17 8):=by decide +kernel
 noncomputable def b254:List y6:=eval% yf 17 8 h17_8 291 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb254:b254.all (y1 17 8):=by decide +kernel
 noncomputable def b255:List y6:=eval% yf 17 8 h17_8 307 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb255:b255.all (y1 17 8):=by decide +kernel
 noncomputable def b256:List y6:=eval% yf 17 8 h17_8 323 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb256:b256.all (y1 17 8):=by decide +kernel
 noncomputable def b257:List y6:=eval% yf 17 8 h17_8 339 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb257:b257.all (y1 17 8):=by decide +kernel
 noncomputable def b258:List y6:=eval% yf 17 8 h17_8 355 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb258:b258.all (y1 17 8):=by decide +kernel
 noncomputable def b259:List y6:=eval% yf 17 8 h17_8 371 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb259:b259.all (y1 17 8):=by decide +kernel
 noncomputable def b260:List y6:=eval% yf 17 8 h17_8 387 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb260:b260.all (y1 17 8):=by decide +kernel
 noncomputable def b261:List y6:=eval% yf 17 8 h17_8 403 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb261:b261.all (y1 17 8):=by decide +kernel
 noncomputable def b262:List y6:=eval% yf 17 8 h17_8 419 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb262:b262.all (y1 17 8):=by decide +kernel
 noncomputable def b263:List y6:=eval% yf 17 8 h17_8 435 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb263:b263.all (y1 17 8):=by decide +kernel
 noncomputable def b264:List y6:=eval% yf 17 8 h17_8 451 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb264:b264.all (y1 17 8):=by decide +kernel
 noncomputable def b265:List y6:=eval% yf 17 8 h17_8 467 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb265:b265.all (y1 17 8):=by decide +kernel
 noncomputable def b266:List y6:=eval% yf 17 8 h17_8 483 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb266:b266.all (y1 17 8):=by decide +kernel
 noncomputable def b267:List y6:=eval% yf 17 8 h17_8 499 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb267:b267.all (y1 17 8):=by decide +kernel
 noncomputable def b268:List y6:=eval% yf 17 8 h17_8 515 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb268:b268.all (y1 17 8):=by decide +kernel
 noncomputable def b269:List y6:=eval% yf 17 8 h17_8 531 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb269:b269.all (y1 17 8):=by decide +kernel
 noncomputable def b270:List y6:=eval% yf 17 8 h17_8 547 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb270:b270.all (y1 17 8):=by decide +kernel
 noncomputable def b271:List y6:=eval% yf 17 8 h17_8 563 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb271:b271.all (y1 17 8):=by decide +kernel
 noncomputable def b272:List y6:=eval% yf 17 8 h17_8 579 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb272:b272.all (y1 17 8):=by decide +kernel
 noncomputable def b273:List y6:=eval% yf 17 8 h17_8 595 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb273:b273.all (y1 17 8):=by decide +kernel
 noncomputable def b274:List y6:=eval% yf 17 8 h17_8 611 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb274:b274.all (y1 17 8):=by decide +kernel
 noncomputable def b275:List y6:=eval% yf 17 8 h17_8 627 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb275:b275.all (y1 17 8):=by decide +kernel
 noncomputable def b276:List y6:=eval% yf 17 8 h17_8 643 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb276:b276.all (y1 17 8):=by decide +kernel
 noncomputable def b277:List y6:=eval% yf 17 8 h17_8 659 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb277:b277.all (y1 17 8):=by decide +kernel
 noncomputable def b278:List y6:=eval% yf 17 8 h17_8 675 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb278:b278.all (y1 17 8):=by decide +kernel
 noncomputable def b279:List y6:=eval% yf 17 8 h17_8 691 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb279:b279.all (y1 17 8):=by decide +kernel
 noncomputable def b280:List y6:=eval% yf 17 8 h17_8 707 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb280:b280.all (y1 17 8):=by decide +kernel
 noncomputable def b281:List y6:=eval% yf 17 8 h17_8 723 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb281:b281.all (y1 17 8):=by decide +kernel
 noncomputable def b282:List y6:=eval% yf 17 8 h17_8 739 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb282:b282.all (y1 17 8):=by decide +kernel
 noncomputable def b283:List y6:=eval% yf 17 8 h17_8 755 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb283:b283.all (y1 17 8):=by decide +kernel
 noncomputable def b284:List y6:=eval% yf 17 8 h17_8 771 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb284:b284.all (y1 17 8):=by decide +kernel
 noncomputable def b285:List y6:=eval% yf 17 8 h17_8 787 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb285:b285.all (y1 17 8):=by decide +kernel
 noncomputable def b286:List y6:=eval% yf 17 8 h17_8 803 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb286:b286.all (y1 17 8):=by decide +kernel
 noncomputable def b287:List y6:=eval% yf 17 8 h17_8 819 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb287:b287.all (y1 17 8):=by decide +kernel
 noncomputable def b288:List y6:=eval% yf 17 8 h17_8 835 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb288:b288.all (y1 17 8):=by decide +kernel
 noncomputable def b289:List y6:=eval% yf 17 8 h17_8 851 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb289:b289.all (y1 17 8):=by decide +kernel
 noncomputable def b290:List y6:=eval% yf 17 8 h17_8 867 12
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb290:b290.all (y1 17 8):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA17_8 : (b234++b235++b236++b237++b238++b239++b240++b241++b242++b243++b244++b245++b246++b247++b248++b249++b250++b251++b252++b253++b254++b255++b256++b257++b258++b259++b260++b261++b262++b263++b264++b265++b266++b267++b268++b269++b270++b271++b272++b273++b274++b275++b276++b277++b278++b279++b280++b281++b282++b283++b284++b285++b286++b287++b288++b289++b290).map Prod.fst = y7 8 (17-8) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A17_8 : ∀ D ∈ y7 8 (17-8) [], y5 17 8 D := yd (xs := b234++b235++b236++b237++b238++b239++b240++b241++b242++b243++b244++b245++b246++b247++b248++b249++b250++b251++b252++b253++b254++b255++b256++b257++b258++b259++b260++b261++b262++b263++b264++b265++b266++b267++b268++b269++b270++b271++b272++b273++b274++b275++b276++b277++b278++b279++b280++b281++b282++b283++b284++b285++b286++b287++b288++b289++b290) CA17_8 (by
   refine y3 b234 pb234 ?_
   refine y3 b235 pb235 ?_
@@ -9752,130 +9633,66 @@ theorem A17_8 : ∀ D ∈ y7 8 (17-8) [], y5 17 8 D := yd (xs := b234++b235++b23
   refine y3 b289 pb289 ?_
   exact pb290)
 noncomputable def b204:List y6:=eval% yf 16 8 h16_8 0 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb204:b204.all (y1 16 8):=by decide +kernel
 noncomputable def b205:List y6:=eval% yf 16 8 h16_8 16 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb205:b205.all (y1 16 8):=by decide +kernel
 noncomputable def b206:List y6:=eval% yf 16 8 h16_8 32 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb206:b206.all (y1 16 8):=by decide +kernel
 noncomputable def b207:List y6:=eval% yf 16 8 h16_8 48 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb207:b207.all (y1 16 8):=by decide +kernel
 noncomputable def b208:List y6:=eval% yf 16 8 h16_8 64 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb208:b208.all (y1 16 8):=by decide +kernel
 noncomputable def b209:List y6:=eval% yf 16 8 h16_8 80 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb209:b209.all (y1 16 8):=by decide +kernel
 noncomputable def b210:List y6:=eval% yf 16 8 h16_8 96 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb210:b210.all (y1 16 8):=by decide +kernel
 noncomputable def b211:List y6:=eval% yf 16 8 h16_8 112 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb211:b211.all (y1 16 8):=by decide +kernel
 noncomputable def b212:List y6:=eval% yf 16 8 h16_8 128 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb212:b212.all (y1 16 8):=by decide +kernel
 noncomputable def b213:List y6:=eval% yf 16 8 h16_8 144 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb213:b213.all (y1 16 8):=by decide +kernel
 noncomputable def b214:List y6:=eval% yf 16 8 h16_8 160 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb214:b214.all (y1 16 8):=by decide +kernel
 noncomputable def b215:List y6:=eval% yf 16 8 h16_8 176 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb215:b215.all (y1 16 8):=by decide +kernel
 noncomputable def b216:List y6:=eval% yf 16 8 h16_8 192 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb216:b216.all (y1 16 8):=by decide +kernel
 noncomputable def b217:List y6:=eval% yf 16 8 h16_8 208 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb217:b217.all (y1 16 8):=by decide +kernel
 noncomputable def b218:List y6:=eval% yf 16 8 h16_8 224 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb218:b218.all (y1 16 8):=by decide +kernel
 noncomputable def b219:List y6:=eval% yf 16 8 h16_8 240 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb219:b219.all (y1 16 8):=by decide +kernel
 noncomputable def b220:List y6:=eval% yf 16 8 h16_8 256 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb220:b220.all (y1 16 8):=by decide +kernel
 noncomputable def b221:List y6:=eval% yf 16 8 h16_8 272 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb221:b221.all (y1 16 8):=by decide +kernel
 noncomputable def b222:List y6:=eval% yf 16 8 h16_8 288 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb222:b222.all (y1 16 8):=by decide +kernel
 noncomputable def b223:List y6:=eval% yf 16 8 h16_8 304 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb223:b223.all (y1 16 8):=by decide +kernel
 noncomputable def b224:List y6:=eval% yf 16 8 h16_8 320 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb224:b224.all (y1 16 8):=by decide +kernel
 noncomputable def b225:List y6:=eval% yf 16 8 h16_8 336 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb225:b225.all (y1 16 8):=by decide +kernel
 noncomputable def b226:List y6:=eval% yf 16 8 h16_8 352 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb226:b226.all (y1 16 8):=by decide +kernel
 noncomputable def b227:List y6:=eval% yf 16 8 h16_8 368 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb227:b227.all (y1 16 8):=by decide +kernel
 noncomputable def b228:List y6:=eval% yf 16 8 h16_8 384 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb228:b228.all (y1 16 8):=by decide +kernel
 noncomputable def b229:List y6:=eval% yf 16 8 h16_8 400 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb229:b229.all (y1 16 8):=by decide +kernel
 noncomputable def b230:List y6:=eval% yf 16 8 h16_8 416 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb230:b230.all (y1 16 8):=by decide +kernel
 noncomputable def b231:List y6:=eval% yf 16 8 h16_8 432 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb231:b231.all (y1 16 8):=by decide +kernel
 noncomputable def b232:List y6:=eval% yf 16 8 h16_8 448 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb232:b232.all (y1 16 8):=by decide +kernel
 noncomputable def b233:List y6:=eval% yf 16 8 h16_8 464 4
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb233:b233.all (y1 16 8):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA16_8 : (b204++b205++b206++b207++b208++b209++b210++b211++b212++b213++b214++b215++b216++b217++b218++b219++b220++b221++b222++b223++b224++b225++b226++b227++b228++b229++b230++b231++b232++b233).map Prod.fst = y7 8 (16-8) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A16_8 : ∀ D ∈ y7 8 (16-8) [], y5 16 8 D := yd (xs := b204++b205++b206++b207++b208++b209++b210++b211++b212++b213++b214++b215++b216++b217++b218++b219++b220++b221++b222++b223++b224++b225++b226++b227++b228++b229++b230++b231++b232++b233) CA16_8 (by
   refine y3 b204 pb204 ?_
   refine y3 b205 pb205 ?_
@@ -9908,70 +9725,36 @@ theorem A16_8 : ∀ D ∈ y7 8 (16-8) [], y5 16 8 D := yd (xs := b204++b205++b20
   refine y3 b232 pb232 ?_
   exact pb233)
 noncomputable def b189:List y6:=eval% yf 15 8 h15_8 0 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb189:b189.all (y1 15 8):=by decide +kernel
 noncomputable def b190:List y6:=eval% yf 15 8 h15_8 16 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb190:b190.all (y1 15 8):=by decide +kernel
 noncomputable def b191:List y6:=eval% yf 15 8 h15_8 32 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb191:b191.all (y1 15 8):=by decide +kernel
 noncomputable def b192:List y6:=eval% yf 15 8 h15_8 48 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb192:b192.all (y1 15 8):=by decide +kernel
 noncomputable def b193:List y6:=eval% yf 15 8 h15_8 64 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb193:b193.all (y1 15 8):=by decide +kernel
 noncomputable def b194:List y6:=eval% yf 15 8 h15_8 80 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb194:b194.all (y1 15 8):=by decide +kernel
 noncomputable def b195:List y6:=eval% yf 15 8 h15_8 96 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb195:b195.all (y1 15 8):=by decide +kernel
 noncomputable def b196:List y6:=eval% yf 15 8 h15_8 112 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb196:b196.all (y1 15 8):=by decide +kernel
 noncomputable def b197:List y6:=eval% yf 15 8 h15_8 128 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb197:b197.all (y1 15 8):=by decide +kernel
 noncomputable def b198:List y6:=eval% yf 15 8 h15_8 144 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb198:b198.all (y1 15 8):=by decide +kernel
 noncomputable def b199:List y6:=eval% yf 15 8 h15_8 160 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb199:b199.all (y1 15 8):=by decide +kernel
 noncomputable def b200:List y6:=eval% yf 15 8 h15_8 176 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb200:b200.all (y1 15 8):=by decide +kernel
 noncomputable def b201:List y6:=eval% yf 15 8 h15_8 192 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb201:b201.all (y1 15 8):=by decide +kernel
 noncomputable def b202:List y6:=eval% yf 15 8 h15_8 208 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb202:b202.all (y1 15 8):=by decide +kernel
 noncomputable def b203:List y6:=eval% yf 15 8 h15_8 224 13
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb203:b203.all (y1 15 8):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA15_8 : (b189++b190++b191++b192++b193++b194++b195++b196++b197++b198++b199++b200++b201++b202++b203).map Prod.fst = y7 8 (15-8) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A15_8 : ∀ D ∈ y7 8 (15-8) [], y5 15 8 D := yd (xs := b189++b190++b191++b192++b193++b194++b195++b196++b197++b198++b199++b200++b201++b202++b203) CA15_8 (by
   refine y3 b189 pb189 ?_
   refine y3 b190 pb190 ?_
@@ -9989,144 +9772,80 @@ theorem A15_8 : ∀ D ∈ y7 8 (15-8) [], y5 15 8 D := yd (xs := b189++b190++b19
   refine y3 b202 pb202 ?_
   exact pb203)
 noncomputable def b160:List y6:=eval% yf 15 7 h15_7 0 8
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb160:b160.all (y1 15 7):=by decide +kernel
-set_option maxRecDepth 100000 in
 noncomputable def b161:List y6:=eval% yf 15 7 h15_7 8 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb161:b161.all (y1 15 7) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b162:List y6:=eval% yf 15 7 h15_7 9 15
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb162:b162.all (y1 15 7):=by decide +kernel
 noncomputable def b163:List y6:=eval% yf 15 7 h15_7 24 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb163:b163.all (y1 15 7) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b164:List y6:=eval% yf 15 7 h15_7 25 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb164:b164.all (y1 15 7):=by decide +kernel
 noncomputable def b165:List y6:=eval% yf 15 7 h15_7 41 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb165:b165.all (y1 15 7):=by decide +kernel
 noncomputable def b166:List y6:=eval% yf 15 7 h15_7 57 13
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb166:b166.all (y1 15 7):=by decide +kernel
 noncomputable def b167:List y6:=eval% yf 15 7 h15_7 70 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb167:b167.all (y1 15 7) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b168:List y6:=eval% yf 15 7 h15_7 71 3
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb168:b168.all (y1 15 7):=by decide +kernel
-set_option maxRecDepth 100000 in
 noncomputable def b169:List y6:=eval% yf 15 7 h15_7 74 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb169:b169.all (y1 15 7) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b170:List y6:=eval% yf 15 7 h15_7 75 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb170:b170.all (y1 15 7):=by decide +kernel
 noncomputable def b171:List y6:=eval% yf 15 7 h15_7 91 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb171:b171.all (y1 15 7):=by decide +kernel
 noncomputable def b172:List y6:=eval% yf 15 7 h15_7 107 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb172:b172.all (y1 15 7):=by decide +kernel
 noncomputable def b173:List y6:=eval% yf 15 7 h15_7 123 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb173:b173.all (y1 15 7):=by decide +kernel
 noncomputable def b174:List y6:=eval% yf 15 7 h15_7 139 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb174:b174.all (y1 15 7):=by decide +kernel
 noncomputable def b175:List y6:=eval% yf 15 7 h15_7 155 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb175:b175.all (y1 15 7):=by decide +kernel
 noncomputable def b176:List y6:=eval% yf 15 7 h15_7 171 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb176:b176.all (y1 15 7):=by decide +kernel
 noncomputable def b177:List y6:=eval% yf 15 7 h15_7 187 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb177:b177.all (y1 15 7):=by decide +kernel
 noncomputable def b178:List y6:=eval% yf 15 7 h15_7 203 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb178:b178.all (y1 15 7):=by decide +kernel
 noncomputable def b179:List y6:=eval% yf 15 7 h15_7 219 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb179:b179.all (y1 15 7):=by decide +kernel
 noncomputable def b180:List y6:=eval% yf 15 7 h15_7 235 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb180:b180.all (y1 15 7):=by decide +kernel
 noncomputable def b181:List y6:=eval% yf 15 7 h15_7 251 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb181:b181.all (y1 15 7):=by decide +kernel
 noncomputable def b182:List y6:=eval% yf 15 7 h15_7 267 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb182:b182.all (y1 15 7):=by decide +kernel
 noncomputable def b183:List y6:=eval% yf 15 7 h15_7 283 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb183:b183.all (y1 15 7):=by decide +kernel
 noncomputable def b184:List y6:=eval% yf 15 7 h15_7 299 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb184:b184.all (y1 15 7):=by decide +kernel
 noncomputable def b185:List y6:=eval% yf 15 7 h15_7 315 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb185:b185.all (y1 15 7):=by decide +kernel
 noncomputable def b186:List y6:=eval% yf 15 7 h15_7 331 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb186:b186.all (y1 15 7):=by decide +kernel
 noncomputable def b187:List y6:=eval% yf 15 7 h15_7 347 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb187:b187.all (y1 15 7):=by decide +kernel
 noncomputable def b188:List y6:=eval% yf 15 7 h15_7 363 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb188:b188.all (y1 15 7):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA15_7 : (b160++b161++b162++b163++b164++b165++b166++b167++b168++b169++b170++b171++b172++b173++b174++b175++b176++b177++b178++b179++b180++b181++b182++b183++b184++b185++b186++b187++b188).map Prod.fst = y7 7 (15-7) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A15_7 : ∀ D ∈ y7 7 (15-7) [], y5 15 7 D := yd (xs := b160++b161++b162++b163++b164++b165++b166++b167++b168++b169++b170++b171++b172++b173++b174++b175++b176++b177++b178++b179++b180++b181++b182++b183++b184++b185++b186++b187++b188) CA15_7 (by
   refine y3 b160 pb160 ?_
   refine y3 b161 pb161 ?_
@@ -10158,42 +9877,22 @@ theorem A15_7 : ∀ D ∈ y7 7 (15-7) [], y5 15 7 D := yd (xs := b160++b161++b16
   refine y3 b187 pb187 ?_
   exact pb188)
 noncomputable def b152:List y6:=eval% yf 14 8 h14_8 0 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb152:b152.all (y1 14 8):=by decide +kernel
 noncomputable def b153:List y6:=eval% yf 14 8 h14_8 16 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb153:b153.all (y1 14 8):=by decide +kernel
 noncomputable def b154:List y6:=eval% yf 14 8 h14_8 32 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb154:b154.all (y1 14 8):=by decide +kernel
 noncomputable def b155:List y6:=eval% yf 14 8 h14_8 48 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb155:b155.all (y1 14 8):=by decide +kernel
 noncomputable def b156:List y6:=eval% yf 14 8 h14_8 64 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb156:b156.all (y1 14 8):=by decide +kernel
 noncomputable def b157:List y6:=eval% yf 14 8 h14_8 80 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb157:b157.all (y1 14 8):=by decide +kernel
 noncomputable def b158:List y6:=eval% yf 14 8 h14_8 96 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb158:b158.all (y1 14 8):=by decide +kernel
 noncomputable def b159:List y6:=eval% yf 14 8 h14_8 112 6
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb159:b159.all (y1 14 8):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA14_8 : (b152++b153++b154++b155++b156++b157++b158++b159).map Prod.fst = y7 8 (14-8) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A14_8 : ∀ D ∈ y7 8 (14-8) [], y5 14 8 D := yd (xs := b152++b153++b154++b155++b156++b157++b158++b159) CA14_8 (by
   refine y3 b152 pb152 ?_
   refine y3 b153 pb153 ?_
@@ -10204,62 +9903,32 @@ theorem A14_8 : ∀ D ∈ y7 8 (14-8) [], y5 14 8 D := yd (xs := b152++b153++b15
   refine y3 b158 pb158 ?_
   exact pb159)
 noncomputable def b139:List y6:=eval% yf 14 7 h14_7 0 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb139:b139.all (y1 14 7):=by decide +kernel
 noncomputable def b140:List y6:=eval% yf 14 7 h14_7 16 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb140:b140.all (y1 14 7):=by decide +kernel
 noncomputable def b141:List y6:=eval% yf 14 7 h14_7 32 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb141:b141.all (y1 14 7):=by decide +kernel
 noncomputable def b142:List y6:=eval% yf 14 7 h14_7 48 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb142:b142.all (y1 14 7):=by decide +kernel
 noncomputable def b143:List y6:=eval% yf 14 7 h14_7 64 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb143:b143.all (y1 14 7):=by decide +kernel
 noncomputable def b144:List y6:=eval% yf 14 7 h14_7 80 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb144:b144.all (y1 14 7):=by decide +kernel
 noncomputable def b145:List y6:=eval% yf 14 7 h14_7 96 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb145:b145.all (y1 14 7):=by decide +kernel
 noncomputable def b146:List y6:=eval% yf 14 7 h14_7 112 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb146:b146.all (y1 14 7):=by decide +kernel
 noncomputable def b147:List y6:=eval% yf 14 7 h14_7 128 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb147:b147.all (y1 14 7):=by decide +kernel
 noncomputable def b148:List y6:=eval% yf 14 7 h14_7 144 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb148:b148.all (y1 14 7):=by decide +kernel
 noncomputable def b149:List y6:=eval% yf 14 7 h14_7 160 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb149:b149.all (y1 14 7):=by decide +kernel
 noncomputable def b150:List y6:=eval% yf 14 7 h14_7 176 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb150:b150.all (y1 14 7):=by decide +kernel
 noncomputable def b151:List y6:=eval% yf 14 7 h14_7 192 5
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb151:b151.all (y1 14 7):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA14_7 : (b139++b140++b141++b142++b143++b144++b145++b146++b147++b148++b149++b150++b151).map Prod.fst = y7 7 (14-7) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A14_7 : ∀ D ∈ y7 7 (14-7) [], y5 14 7 D := yd (xs := b139++b140++b141++b142++b143++b144++b145++b146++b147++b148++b149++b150++b151) CA14_7 (by
   refine y3 b139 pb139 ?_
   refine y3 b140 pb140 ?_
@@ -10275,64 +9944,34 @@ theorem A14_7 : ∀ D ∈ y7 7 (14-7) [], y5 14 7 D := yd (xs := b139++b140++b14
   refine y3 b150 pb150 ?_
   exact pb151)
 noncomputable def b135:List y6:=eval% yf 13 8 h13_8 0 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb135:b135.all (y1 13 8):=by decide +kernel
 noncomputable def b136:List y6:=eval% yf 13 8 h13_8 16 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb136:b136.all (y1 13 8):=by decide +kernel
 noncomputable def b137:List y6:=eval% yf 13 8 h13_8 32 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb137:b137.all (y1 13 8):=by decide +kernel
 noncomputable def b138:List y6:=eval% yf 13 8 h13_8 48 7
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb138:b138.all (y1 13 8):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA13_8 : (b135++b136++b137++b138).map Prod.fst = y7 8 (13-8) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A13_8 : ∀ D ∈ y7 8 (13-8) [], y5 13 8 D := yd (xs := b135++b136++b137++b138) CA13_8 (by
   refine y3 b135 pb135 ?_
   refine y3 b136 pb136 ?_
   refine y3 b137 pb137 ?_
   exact pb138)
 noncomputable def b128:List y6:=eval% yf 13 7 h13_7 0 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb128:b128.all (y1 13 7):=by decide +kernel
 noncomputable def b129:List y6:=eval% yf 13 7 h13_7 16 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb129:b129.all (y1 13 7):=by decide +kernel
 noncomputable def b130:List y6:=eval% yf 13 7 h13_7 32 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb130:b130.all (y1 13 7):=by decide +kernel
 noncomputable def b131:List y6:=eval% yf 13 7 h13_7 48 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb131:b131.all (y1 13 7):=by decide +kernel
 noncomputable def b132:List y6:=eval% yf 13 7 h13_7 64 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb132:b132.all (y1 13 7):=by decide +kernel
 noncomputable def b133:List y6:=eval% yf 13 7 h13_7 80 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb133:b133.all (y1 13 7):=by decide +kernel
 noncomputable def b134:List y6:=eval% yf 13 7 h13_7 96 8
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb134:b134.all (y1 13 7):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA13_7 : (b128++b129++b130++b131++b132++b133++b134).map Prod.fst = y7 7 (13-7) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A13_7 : ∀ D ∈ y7 7 (13-7) [], y5 13 7 D := yd (xs := b128++b129++b130++b131++b132++b133++b134) CA13_7 (by
   refine y3 b128 pb128 ?_
   refine y3 b129 pb129 ?_
@@ -10342,114 +9981,70 @@ theorem A13_7 : ∀ D ∈ y7 7 (13-7) [], y5 13 7 D := yd (xs := b128++b129++b13
   refine y3 b133 pb133 ?_
   exact pb134)
 noncomputable def b108:List y6:=eval% yf 13 6 h13_6 0 7
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb108:b108.all (y1 13 6):=by decide +kernel
 noncomputable def b109:List y6:=eval% yf 13 6 h13_6 7 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb109:b109.all (y1 13 6) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b110:List y6:=eval% yf 13 6 h13_6 8 5
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb110:b110.all (y1 13 6):=by decide +kernel
 noncomputable def b111:List y6:=eval% yf 13 6 h13_6 13 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb111:b111.all (y1 13 6) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b112:List y6:=eval% yf 13 6 h13_6 14 5
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb112:b112.all (y1 13 6):=by decide +kernel
 noncomputable def b113:List y6:=eval% yf 13 6 h13_6 19 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb113:b113.all (y1 13 6) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b114:List y6:=eval% yf 13 6 h13_6 20 5
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb114:b114.all (y1 13 6):=by decide +kernel
 noncomputable def b115:List y6:=eval% yf 13 6 h13_6 25 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb115:b115.all (y1 13 6) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b116:List y6:=eval% yf 13 6 h13_6 26 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb116:b116.all (y1 13 6):=by decide +kernel
 noncomputable def b117:List y6:=eval% yf 13 6 h13_6 42 2
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb117:b117.all (y1 13 6):=by decide +kernel
 noncomputable def b118:List y6:=eval% yf 13 6 h13_6 44 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb118:b118.all (y1 13 6) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b119:List y6:=eval% yf 13 6 h13_6 45 7
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb119:b119.all (y1 13 6):=by decide +kernel
 noncomputable def b120:List y6:=eval% yf 13 6 h13_6 52 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb120:b120.all (y1 13 6) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b121:List y6:=eval% yf 13 6 h13_6 53 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb121:b121.all (y1 13 6):=by decide +kernel
 noncomputable def b122:List y6:=eval% yf 13 6 h13_6 69 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb122:b122.all (y1 13 6):=by decide +kernel
 noncomputable def b123:List y6:=eval% yf 13 6 h13_6 85 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb123:b123.all (y1 13 6):=by decide +kernel
 noncomputable def b124:List y6:=eval% yf 13 6 h13_6 101 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb124:b124.all (y1 13 6):=by decide +kernel
 noncomputable def b125:List y6:=eval% yf 13 6 h13_6 117 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb125:b125.all (y1 13 6):=by decide +kernel
 noncomputable def b126:List y6:=eval% yf 13 6 h13_6 133 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb126:b126.all (y1 13 6):=by decide +kernel
 noncomputable def b127:List y6:=eval% yf 13 6 h13_6 149 3
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb127:b127.all (y1 13 6):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA13_6 : (b108++b109++b110++b111++b112++b113++b114++b115++b116++b117++b118++b119++b120++b121++b122++b123++b124++b125++b126++b127).map Prod.fst = y7 6 (13-6) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A13_6 : ∀ D ∈ y7 6 (13-6) [], y5 13 6 D := yd (xs := b108++b109++b110++b111++b112++b113++b114++b115++b116++b117++b118++b119++b120++b121++b122++b123++b124++b125++b126++b127) CA13_6 (by
   refine y3 b108 pb108 ?_
   refine y3 b109 pb109 ?_
@@ -10472,108 +10067,62 @@ theorem A13_6 : ∀ D ∈ y7 6 (13-6) [], y5 13 6 D := yd (xs := b108++b109++b11
   refine y3 b126 pb126 ?_
   exact pb127)
 noncomputable def b106:List y6:=eval% yf 12 8 h12_8 0 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb106:b106.all (y1 12 8):=by decide +kernel
 noncomputable def b107:List y6:=eval% yf 12 8 h12_8 16 10
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb107:b107.all (y1 12 8):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA12_8 : (b106++b107).map Prod.fst = y7 8 (12-8) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A12_8 : ∀ D ∈ y7 8 (12-8) [], y5 12 8 D := yd (xs := b106++b107) CA12_8 (by
   refine y3 b106 pb106 ?_
   exact pb107)
 noncomputable def b102:List y6:=eval% yf 12 7 h12_7 0 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb102:b102.all (y1 12 7):=by decide +kernel
 noncomputable def b103:List y6:=eval% yf 12 7 h12_7 16 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb103:b103.all (y1 12 7):=by decide +kernel
 noncomputable def b104:List y6:=eval% yf 12 7 h12_7 32 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb104:b104.all (y1 12 7):=by decide +kernel
 noncomputable def b105:List y6:=eval% yf 12 7 h12_7 48 3
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb105:b105.all (y1 12 7):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA12_7 : (b102++b103++b104++b105).map Prod.fst = y7 7 (12-7) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A12_7 : ∀ D ∈ y7 7 (12-7) [], y5 12 7 D := yd (xs := b102++b103++b104++b105) CA12_7 (by
   refine y3 b102 pb102 ?_
   refine y3 b103 pb103 ?_
   refine y3 b104 pb104 ?_
   exact pb105)
 noncomputable def b91:List y6:=eval% yf 12 6 h12_6 0 6
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb91:b91.all (y1 12 6):=by decide +kernel
 noncomputable def b92:List y6:=eval% yf 12 6 h12_6 6 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb92:b92.all (y1 12 6) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b93:List y6:=eval% yf 12 6 h12_6 7 8
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb93:b93.all (y1 12 6):=by decide +kernel
 noncomputable def b94:List y6:=eval% yf 12 6 h12_6 15 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb94:b94.all (y1 12 6) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b95:List y6:=eval% yf 12 6 h12_6 16 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb95:b95.all (y1 12 6):=by decide +kernel
 noncomputable def b96:List y6:=eval% yf 12 6 h12_6 32 5
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb96:b96.all (y1 12 6):=by decide +kernel
 noncomputable def b97:List y6:=eval% yf 12 6 h12_6 37 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb97:b97.all (y1 12 6) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b98:List y6:=eval% yf 12 6 h12_6 38 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb98:b98.all (y1 12 6):=by decide +kernel
 noncomputable def b99:List y6:=eval% yf 12 6 h12_6 54 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb99:b99.all (y1 12 6):=by decide +kernel
 noncomputable def b100:List y6:=eval% yf 12 6 h12_6 70 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb100:b100.all (y1 12 6):=by decide +kernel
 noncomputable def b101:List y6:=eval% yf 12 6 h12_6 86 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb101:b101.all (y1 12 6):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA12_6 : (b91++b92++b93++b94++b95++b96++b97++b98++b99++b100++b101).map Prod.fst = y7 6 (12-6) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A12_6 : ∀ D ∈ y7 6 (12-6) [], y5 12 6 D := yd (xs := b91++b92++b93++b94++b95++b96++b97++b98++b99++b100++b101) CA12_6 (by
   refine y3 b91 pb91 ?_
   refine y3 b92 pb92 ?_
@@ -10587,61 +10136,33 @@ theorem A12_6 : ∀ D ∈ y7 6 (12-6) [], y5 12 6 D := yd (xs := b91++b92++b93++
   refine y3 b100 pb100 ?_
   exact pb101)
 noncomputable def b90:List y6:=eval% yf 11 8 h11_8 0 11
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb90:b90.all (y1 11 8):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA11_8 : (b90).map Prod.fst = y7 8 (11-8) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A11_8 : ∀ D ∈ y7 8 (11-8) [], y5 11 8 D := yd (xs := b90) CA11_8 (by
   exact pb90)
 noncomputable def b88:List y6:=eval% yf 11 7 h11_7 0 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb88:b88.all (y1 11 7):=by decide +kernel
 noncomputable def b89:List y6:=eval% yf 11 7 h11_7 16 9
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb89:b89.all (y1 11 7):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA11_7 : (b88++b89).map Prod.fst = y7 7 (11-7) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A11_7 : ∀ D ∈ y7 7 (11-7) [], y5 11 7 D := yd (xs := b88++b89) CA11_7 (by
   refine y3 b88 pb88 ?_
   exact pb89)
 noncomputable def b83:List y6:=eval% yf 11 6 h11_6 0 5
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb83:b83.all (y1 11 6):=by decide +kernel
 noncomputable def b84:List y6:=eval% yf 11 6 h11_6 5 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb84:b84.all (y1 11 6) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b85:List y6:=eval% yf 11 6 h11_6 6 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb85:b85.all (y1 11 6):=by decide +kernel
 noncomputable def b86:List y6:=eval% yf 11 6 h11_6 22 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb86:b86.all (y1 11 6):=by decide +kernel
 noncomputable def b87:List y6:=eval% yf 11 6 h11_6 38 8
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb87:b87.all (y1 11 6):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA11_6 : (b83++b84++b85++b86++b87).map Prod.fst = y7 6 (11-6) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A11_6 : ∀ D ∈ y7 6 (11-6) [], y5 11 6 D := yd (xs := b83++b84++b85++b86++b87) CA11_6 (by
   refine y3 b83 pb83 ?_
   refine y3 b84 pb84 ?_
@@ -10649,98 +10170,64 @@ theorem A11_6 : ∀ D ∈ y7 6 (11-6) [], y5 11 6 D := yd (xs := b83++b84++b85++
   refine y3 b86 pb86 ?_
   exact pb87)
 noncomputable def b68:List y6:=eval% yf 11 5 h11_5 0 5
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb68:b68.all (y1 11 5):=by decide +kernel
 noncomputable def b69:List y6:=eval% yf 11 5 h11_5 5 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb69:b69.all (y1 11 5) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b70:List y6:=eval% yf 11 5 h11_5 6 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb70:b70.all (y1 11 5) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b71:List y6:=eval% yf 11 5 h11_5 7 4
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb71:b71.all (y1 11 5):=by decide +kernel
 noncomputable def b72:List y6:=eval% yf 11 5 h11_5 11 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb72:b72.all (y1 11 5) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b73:List y6:=eval% yf 11 5 h11_5 12 3
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb73:b73.all (y1 11 5):=by decide +kernel
 noncomputable def b74:List y6:=eval% yf 11 5 h11_5 15 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb74:b74.all (y1 11 5) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b75:List y6:=eval% yf 11 5 h11_5 16 4
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb75:b75.all (y1 11 5):=by decide +kernel
 noncomputable def b76:List y6:=eval% yf 11 5 h11_5 20 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb76:b76.all (y1 11 5) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b77:List y6:=eval% yf 11 5 h11_5 21 12
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb77:b77.all (y1 11 5):=by decide +kernel
 noncomputable def b78:List y6:=eval% yf 11 5 h11_5 33 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb78:b78.all (y1 11 5) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b79:List y6:=eval% yf 11 5 h11_5 34 3
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb79:b79.all (y1 11 5):=by decide +kernel
 noncomputable def b80:List y6:=eval% yf 11 5 h11_5 37 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb80:b80.all (y1 11 5) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b81:List y6:=eval% yf 11 5 h11_5 38 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb81:b81.all (y1 11 5):=by decide +kernel
 noncomputable def b82:List y6:=eval% yf 11 5 h11_5 54 6
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb82:b82.all (y1 11 5):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA11_5 : (b68++b69++b70++b71++b72++b73++b74++b75++b76++b77++b78++b79++b80++b81++b82).map Prod.fst = y7 5 (11-5) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A11_5 : ∀ D ∈ y7 5 (11-5) [], y5 11 5 D := yd (xs := b68++b69++b70++b71++b72++b73++b74++b75++b76++b77++b78++b79++b80++b81++b82) CA11_5 (by
   refine y3 b68 pb68 ?_
   refine y3 b69 pb69 ?_
@@ -10758,102 +10245,60 @@ theorem A11_5 : ∀ D ∈ y7 5 (11-5) [], y5 11 5 D := yd (xs := b68++b69++b70++
   refine y3 b81 pb81 ?_
   exact pb82)
 noncomputable def b67:List y6:=eval% yf 10 8 h10_8 0 5
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb67:b67.all (y1 10 8):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA10_8 : (b67).map Prod.fst = y7 8 (10-8) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A10_8 : ∀ D ∈ y7 8 (10-8) [], y5 10 8 D := yd (xs := b67) CA10_8 (by
   exact pb67)
 noncomputable def b66:List y6:=eval% yf 10 7 h10_7 0 11
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb66:b66.all (y1 10 7):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA10_7 : (b66).map Prod.fst = y7 7 (10-7) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A10_7 : ∀ D ∈ y7 7 (10-7) [], y5 10 7 D := yd (xs := b66) CA10_7 (by
   exact pb66)
 noncomputable def b62:List y6:=eval% yf 10 6 h10_6 0 4
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb62:b62.all (y1 10 6):=by decide +kernel
 noncomputable def b63:List y6:=eval% yf 10 6 h10_6 4 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb63:b63.all (y1 10 6) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b64:List y6:=eval% yf 10 6 h10_6 5 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb64:b64.all (y1 10 6):=by decide +kernel
 noncomputable def b65:List y6:=eval% yf 10 6 h10_6 21 3
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb65:b65.all (y1 10 6):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA10_6 : (b62++b63++b64++b65).map Prod.fst = y7 6 (10-6) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A10_6 : ∀ D ∈ y7 6 (10-6) [], y5 10 6 D := yd (xs := b62++b63++b64++b65) CA10_6 (by
   refine y3 b62 pb62 ?_
   refine y3 b63 pb63 ?_
   refine y3 b64 pb64 ?_
   exact pb65)
 noncomputable def b55:List y6:=eval% yf 10 5 h10_5 0 4
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb55:b55.all (y1 10 5):=by decide +kernel
 noncomputable def b56:List y6:=eval% yf 10 5 h10_5 4 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb56:b56.all (y1 10 5) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b57:List y6:=eval% yf 10 5 h10_5 5 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb57:b57.all (y1 10 5) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b58:List y6:=eval% yf 10 5 h10_5 6 9
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb58:b58.all (y1 10 5):=by decide +kernel
 noncomputable def b59:List y6:=eval% yf 10 5 h10_5 15 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb59:b59.all (y1 10 5) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b60:List y6:=eval% yf 10 5 h10_5 16 16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb60:b60.all (y1 10 5):=by decide +kernel
 noncomputable def b61:List y6:=eval% yf 10 5 h10_5 32 3
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb61:b61.all (y1 10 5):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA10_5 : (b55++b56++b57++b58++b59++b60++b61).map Prod.fst = y7 5 (10-5) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A10_5 : ∀ D ∈ y7 5 (10-5) [], y5 10 5 D := yd (xs := b55++b56++b57++b58++b59++b60++b61) CA10_5 (by
   refine y3 b55 pb55 ?_
   refine y3 b56 pb56 ?_
@@ -10863,128 +10308,76 @@ theorem A10_5 : ∀ D ∈ y7 5 (10-5) [], y5 10 5 D := yd (xs := b55++b56++b57++
   refine y3 b60 pb60 ?_
   exact pb61)
 noncomputable def b54:List y6:=eval% yf 9 8 h9_8 0 2
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb54:b54.all (y1 9 8):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA9_8 : (b54).map Prod.fst = y7 8 (9-8) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A9_8 : ∀ D ∈ y7 8 (9-8) [], y5 9 8 D := yd (xs := b54) CA9_8 (by
   exact pb54)
 noncomputable def b53:List y6:=eval% yf 9 7 h9_7 0 5
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb53:b53.all (y1 9 7):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA9_7 : (b53).map Prod.fst = y7 7 (9-7) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A9_7 : ∀ D ∈ y7 7 (9-7) [], y5 9 7 D := yd (xs := b53) CA9_7 (by
   exact pb53)
 noncomputable def b52:List y6:=eval% yf 9 6 h9_6 0 11
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb52:b52.all (y1 9 6):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA9_6 : (b52).map Prod.fst = y7 6 (9-6) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A9_6 : ∀ D ∈ y7 6 (9-6) [], y5 9 6 D := yd (xs := b52) CA9_6 (by
   exact pb52)
 noncomputable def b49:List y6:=eval% yf 9 5 h9_5 0 4
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb49:b49.all (y1 9 5):=by decide +kernel
 noncomputable def b50:List y6:=eval% yf 9 5 h9_5 4 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb50:b50.all (y1 9 5) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b51:List y6:=eval% yf 9 5 h9_5 5 15
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb51:b51.all (y1 9 5):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA9_5 : (b49++b50++b51).map Prod.fst = y7 5 (9-5) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A9_5 : ∀ D ∈ y7 5 (9-5) [], y5 9 5 D := yd (xs := b49++b50++b51) CA9_5 (by
   refine y3 b49 pb49 ?_
   refine y3 b50 pb50 ?_
   exact pb51)
 noncomputable def b39:List y6:=eval% yf 9 4 h9_4 0 4
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb39:b39.all (y1 9 4):=by decide +kernel
 noncomputable def b40:List y6:=eval% yf 9 4 h9_4 4 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb40:b40.all (y1 9 4) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b41:List y6:=eval% yf 9 4 h9_4 5 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb41:b41.all (y1 9 4) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b42:List y6:=eval% yf 9 4 h9_4 6 3
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb42:b42.all (y1 9 4):=by decide +kernel
 noncomputable def b43:List y6:=eval% yf 9 4 h9_4 9 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb43:b43.all (y1 9 4) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b44:List y6:=eval% yf 9 4 h9_4 10 5
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb44:b44.all (y1 9 4):=by decide +kernel
 noncomputable def b45:List y6:=eval% yf 9 4 h9_4 15 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb45:b45.all (y1 9 4) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b46:List y6:=eval% yf 9 4 h9_4 16 7
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb46:b46.all (y1 9 4):=by decide +kernel
 noncomputable def b47:List y6:=eval% yf 9 4 h9_4 23 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb47:b47.all (y1 9 4) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b48:List y6:=eval% yf 9 4 h9_4 24 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb48:b48.all (y1 9 4):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA9_4 : (b39++b40++b41++b42++b43++b44++b45++b46++b47++b48).map Prod.fst = y7 4 (9-4) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A9_4 : ∀ D ∈ y7 4 (9-4) [], y5 9 4 D := yd (xs := b39++b40++b41++b42++b43++b44++b45++b46++b47++b48) CA9_4 (by
   refine y3 b39 pb39 ?_
   refine y3 b40 pb40 ?_
@@ -10997,104 +10390,60 @@ theorem A9_4 : ∀ D ∈ y7 4 (9-4) [], y5 9 4 D := yd (xs := b39++b40++b41++b42
   refine y3 b47 pb47 ?_
   exact pb48)
 noncomputable def b38:List y6:=eval% yf 8 8 h8_8 0 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb38:b38.all (y1 8 8):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA8_8 : (b38).map Prod.fst = y7 8 (8-8) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A8_8 : ∀ D ∈ y7 8 (8-8) [], y5 8 8 D := yd (xs := b38) CA8_8 (by
   exact pb38)
 noncomputable def b37:List y6:=eval% yf 8 7 h8_7 0 2
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb37:b37.all (y1 8 7):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA8_7 : (b37).map Prod.fst = y7 7 (8-7) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A8_7 : ∀ D ∈ y7 7 (8-7) [], y5 8 7 D := yd (xs := b37) CA8_7 (by
   exact pb37)
 noncomputable def b36:List y6:=eval% yf 8 6 h8_6 0 5
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb36:b36.all (y1 8 6):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA8_6 : (b36).map Prod.fst = y7 6 (8-6) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A8_6 : ∀ D ∈ y7 6 (8-6) [], y5 8 6 D := yd (xs := b36) CA8_6 (by
   exact pb36)
 noncomputable def b33:List y6:=eval% yf 8 5 h8_5 0 3
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb33:b33.all (y1 8 5):=by decide +kernel
 noncomputable def b34:List y6:=eval% yf 8 5 h8_5 3 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb34:b34.all (y1 8 5) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b35:List y6:=eval% yf 8 5 h8_5 4 6
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb35:b35.all (y1 8 5):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA8_5 : (b33++b34++b35).map Prod.fst = y7 5 (8-5) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A8_5 : ∀ D ∈ y7 5 (8-5) [], y5 8 5 D := yd (xs := b33++b34++b35) CA8_5 (by
   refine y3 b33 pb33 ?_
   refine y3 b34 pb34 ?_
   exact pb35)
 noncomputable def b27:List y6:=eval% yf 8 4 h8_4 0 3
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb27:b27.all (y1 8 4):=by decide +kernel
 noncomputable def b28:List y6:=eval% yf 8 4 h8_4 3 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb28:b28.all (y1 8 4) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b29:List y6:=eval% yf 8 4 h8_4 4 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb29:b29.all (y1 8 4) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b30:List y6:=eval% yf 8 4 h8_4 5 6
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb30:b30.all (y1 8 4):=by decide +kernel
 noncomputable def b31:List y6:=eval% yf 8 4 h8_4 11 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb31:b31.all (y1 8 4) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b32:List y6:=eval% yf 8 4 h8_4 12 4
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb32:b32.all (y1 8 4):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA8_4 : (b27++b28++b29++b30++b31++b32).map Prod.fst = y7 4 (8-4) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A8_4 : ∀ D ∈ y7 4 (8-4) [], y5 8 4 D := yd (xs := b27++b28++b29++b30++b31++b32) CA8_4 (by
   refine y3 b27 pb27 ?_
   refine y3 b28 pb28 ?_
@@ -11103,108 +10452,64 @@ theorem A8_4 : ∀ D ∈ y7 4 (8-4) [], y5 8 4 D := yd (xs := b27++b28++b29++b30
   refine y3 b31 pb31 ?_
   exact pb32)
 noncomputable def b26:List y6:=eval% yf 7 7 h7_7 0 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb26:b26.all (y1 7 7):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA7_7 : (b26).map Prod.fst = y7 7 (7-7) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A7_7 : ∀ D ∈ y7 7 (7-7) [], y5 7 7 D := yd (xs := b26) CA7_7 (by
   exact pb26)
 noncomputable def b25:List y6:=eval% yf 7 6 h7_6 0 2
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb25:b25.all (y1 7 6):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA7_6 : (b25).map Prod.fst = y7 6 (7-6) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A7_6 : ∀ D ∈ y7 6 (7-6) [], y5 7 6 D := yd (xs := b25) CA7_6 (by
   exact pb25)
 noncomputable def b24:List y6:=eval% yf 7 5 h7_5 0 5
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb24:b24.all (y1 7 5):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA7_5 : (b24).map Prod.fst = y7 5 (7-5) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A7_5 : ∀ D ∈ y7 5 (7-5) [], y5 7 5 D := yd (xs := b24) CA7_5 (by
   exact pb24)
 noncomputable def b21:List y6:=eval% yf 7 4 h7_4 0 3
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb21:b21.all (y1 7 4):=by decide +kernel
 noncomputable def b22:List y6:=eval% yf 7 4 h7_4 3 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb22:b22.all (y1 7 4) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b23:List y6:=eval% yf 7 4 h7_4 4 5
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb23:b23.all (y1 7 4):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA7_4 : (b21++b22++b23).map Prod.fst = y7 4 (7-4) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A7_4 : ∀ D ∈ y7 4 (7-4) [], y5 7 4 D := yd (xs := b21++b22++b23) CA7_4 (by
   refine y3 b21 pb21 ?_
   refine y3 b22 pb22 ?_
   exact pb23)
 noncomputable def b15:List y6:=eval% yf 7 3 h7_3 0 3
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb15:b15.all (y1 7 3):=by decide +kernel
 noncomputable def b16:List y6:=eval% yf 7 3 h7_3 3 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb16:b16.all (y1 7 3) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b17:List y6:=eval% yf 7 3 h7_3 4 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb17:b17.all (y1 7 3) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b18:List y6:=eval% yf 7 3 h7_3 5 2
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb18:b18.all (y1 7 3):=by decide +kernel
 noncomputable def b19:List y6:=eval% yf 7 3 h7_3 7 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb19:b19.all (y1 7 3) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b20:List y6:=eval% yf 7 3 h7_3 8 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb20:b20.all (y1 7 3) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA7_3 : (b15++b16++b17++b18++b19++b20).map Prod.fst = y7 3 (7-3) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A7_3 : ∀ D ∈ y7 3 (7-3) [], y5 7 3 D := yd (xs := b15++b16++b17++b18++b19++b20) CA7_3 (by
   refine y3 b15 pb15 ?_
   refine y3 b16 pb16 ?_
@@ -11213,143 +10518,84 @@ theorem A7_3 : ∀ D ∈ y7 3 (7-3) [], y5 7 3 D := yd (xs := b15++b16++b17++b18
   refine y3 b19 pb19 ?_
   exact pb20)
 noncomputable def b14:List y6:=eval% yf 6 6 h6_6 0 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb14:b14.all (y1 6 6):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA6_6 : (b14).map Prod.fst = y7 6 (6-6) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A6_6 : ∀ D ∈ y7 6 (6-6) [], y5 6 6 D := yd (xs := b14) CA6_6 (by
   exact pb14)
 noncomputable def b13:List y6:=eval% yf 6 5 h6_5 0 2
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb13:b13.all (y1 6 5):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA6_5 : (b13).map Prod.fst = y7 5 (6-5) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A6_5 : ∀ D ∈ y7 5 (6-5) [], y5 6 5 D := yd (xs := b13) CA6_5 (by
   exact pb13)
 noncomputable def b10:List y6:=eval% yf 6 4 h6_4 0 2
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb10:b10.all (y1 6 4):=by decide +kernel
 noncomputable def b11:List y6:=eval% yf 6 4 h6_4 2 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb11:b11.all (y1 6 4) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b12:List y6:=eval% yf 6 4 h6_4 3 2
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb12:b12.all (y1 6 4):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA6_4 : (b10++b11++b12).map Prod.fst = y7 4 (6-4) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A6_4 : ∀ D ∈ y7 4 (6-4) [], y5 6 4 D := yd (xs := b10++b11++b12) CA6_4 (by
   refine y3 b10 pb10 ?_
   refine y3 b11 pb11 ?_
   exact pb12)
 noncomputable def b6:List y6:=eval% yf 6 3 h6_3 0 2
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb6:b6.all (y1 6 3):=by decide +kernel
 noncomputable def b7:List y6:=eval% yf 6 3 h6_3 2 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb7:b7.all (y1 6 3) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b8:List y6:=eval% yf 6 3 h6_3 3 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb8:b8.all (y1 6 3) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b9:List y6:=eval% yf 6 3 h6_3 4 2
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb9:b9.all (y1 6 3):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA6_3 : (b6++b7++b8++b9).map Prod.fst = y7 3 (6-3) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A6_3 : ∀ D ∈ y7 3 (6-3) [], y5 6 3 D := yd (xs := b6++b7++b8++b9) CA6_3 (by
   refine y3 b6 pb6 ?_
   refine y3 b7 pb7 ?_
   refine y3 b8 pb8 ?_
   exact pb9)
 noncomputable def b5:List y6:=eval% yf 5 5 h5_5 0 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb5:b5.all (y1 5 5):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA5_5 : (b5).map Prod.fst = y7 5 (5-5) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A5_5 : ∀ D ∈ y7 5 (5-5) [], y5 5 5 D := yd (xs := b5) CA5_5 (by
   exact pb5)
 noncomputable def b4:List y6:=eval% yf 5 4 h5_4 0 2
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb4:b4.all (y1 5 4):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA5_4 : (b4).map Prod.fst = y7 4 (5-4) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A5_4 : ∀ D ∈ y7 4 (5-4) [], y5 5 4 D := yd (xs := b4) CA5_4 (by
   exact pb4)
 noncomputable def b0:List y6:=eval% yf 5 3 h5_3 0 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb0:b0.all (y1 5 3):=by decide +kernel
 noncomputable def b1:List y6:=eval% yf 5 3 h5_3 1 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb1:b1.all (y1 5 3) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b2:List y6:=eval% yf 5 3 h5_3 2 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb2:b2.all (y1 5 3) := by
   apply yc _ (by decide)
   simp only [y1,Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   all_goals first | (apply ye <;> repeat' first | apply ye | decide +kernel) | decide +kernel
 noncomputable def b3:List y6:=eval% yf 5 3 h5_3 3 1
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem pb3:b3.all (y1 5 3):=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem CA5_3 : (b0++b1++b2++b3).map Prod.fst = y7 3 (5-3) []:=by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem A5_3 : ∀ D ∈ y7 3 (5-3) [], y5 5 3 D := yd (xs := b0++b1++b2++b3) CA5_3 (by
   refine y3 b0 pb0 ?_
   refine y3 b1 pb1 ?_
   refine y3 b2 pb2 ?_
   exact pb3)
-set_option maxHeartbeats 8000000 in
 theorem finite_range_x17 {k t : ℕ} (hk : 5 ≤ k) (hku : k ≤ 17) (ht : 3 ≤ t) (htk : t ≤ k) (ht8 : t ≤ 8) (half : k/2 ≤ t) : ∀ D ∈ y7 t (k-t) [], y5 k t D := by
   interval_cases k <;> interval_cases t <;> first
     | omega
