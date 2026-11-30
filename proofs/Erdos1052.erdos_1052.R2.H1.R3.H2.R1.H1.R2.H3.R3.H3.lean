@@ -354,3 +354,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R3_H2_R1_H1_R2_H3_R3.H3 
   intro n h
   obtain ⟨hn, hp⟩ := (T3.iup_iff n).1 h
   exact ⟨T3.a_pos n hn hp, T3.dvd_m n hn hp⟩
+
