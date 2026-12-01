@@ -144,37 +144,8 @@ lemma sum_U_blocks {q : ℕ} (hpq : p ∣ q) (f : ℕ → ℚ) (t : ℕ) :
     have h1 : p ∣ t * q + x ↔ p ∣ x := Nat.dvd_add_right (dvd_mul_of_dvd_right hpq t)
     simp only [h1]
 
-def Gp (n : ℚ) (m : ℕ) : ℚ := ∏ i ∈ Finset.range m, (1 - n / (i : ℚ))
 
 omit hp in
-lemma choose_mul_eq (n k : ℕ) :
-    (n.choose (k + 1) : ℚ) * ((k : ℚ) + 1) = (n : ℚ) * (-1) ^ k * Gp n (k + 1) := by
-  induction k with
-  | zero => simp [Gp]
-  | succ k ih =>
-    have h1 : (n.choose (k + 1 + 1) : ℚ) * ((k : ℚ) + 1 + 1) =
-        (n.choose (k + 1) : ℚ) * ((n : ℚ) - ((k : ℚ) + 1)) := by
-      rcases le_or_gt (k + 1) n with h | h
-      · have h2 := congrArg (Nat.cast (R := ℚ)) (Nat.choose_succ_right_eq n (k + 1))
-        push_cast [Nat.cast_sub h] at h2
-        linarith
-      · rw [Nat.choose_eq_zero_of_lt (by omega : n < k + 1 + 1), Nat.choose_eq_zero_of_lt h]
-        simp
-    have hG : Gp n (k + 1 + 1) = Gp n (k + 1) * (1 - (n : ℚ) / ((k : ℚ) + 1)) := by
-      unfold Gp
-      rw [Finset.prod_range_succ]
-      push_cast
-      ring
-    have hk : ((k : ℚ) + 1) ≠ 0 := by positivity
-    have h3 : (n : ℚ) * (-1) ^ (k + 1) * (Gp n (k + 1) * (1 - (n : ℚ) / ((k : ℚ) + 1))) =
-        ((n : ℚ) * (-1) ^ k * Gp n (k + 1)) * (((n : ℚ) - ((k : ℚ) + 1)) / ((k : ℚ) + 1)) := by
-      field_simp
-      ring
-    have h4 : ((n.choose (k + 1) : ℚ) * ((k : ℚ) + 1)) * (((n : ℚ) - ((k : ℚ) + 1)) / ((k : ℚ) + 1)) =
-        (n.choose (k + 1) : ℚ) * ((n : ℚ) - ((k : ℚ) + 1)) := by
-      field_simp
-    push_cast
-    rw [hG, h3, ← ih, h4, ← h1]
 
 omit hp in
 def R (p : ℕ) (x : ℚ) (L : ℕ) : ℚ := ∏ i ∈ U p L, (1 - x / (i : ℚ))
@@ -562,7 +533,6 @@ lemma hs1_blocks (h5 : 5 ≤ p) {ε : ℕ} (hε : Eps p ε) {s : ℕ} (hs : 1 �
     push_cast
     ring
 
-/-- `h_2(t q) = t H_2(q)` to precision `2s` -/
 
 lemma exists_eps (h5 : 5 ≤ p) : ∃ ε, Eps p ε := by
   by_cases h : p = 5
