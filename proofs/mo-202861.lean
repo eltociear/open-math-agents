@@ -386,38 +386,6 @@ theorem exists_coloring_of_diagonal (α β : ℝ) (h : α ^ 2 + β ^ 2 = 1)
   exact (isIntegral_algebraMap_iff (algebraMap ℝ ℂ).injective).mp h₂
 
 /-- The rational number `1/2` is no algebraic integer. -/
-theorem not_isIntegral_half : ¬ IsIntegral ℤ (2 * (1 / 4) : ℝ) := by
-  intro h
-  have e : (2 * (1 / 4) : ℝ) = algebraMap ℚ ℝ (1 / 2) := by
-    rw [eq_ratCast]
-    push_cast
-    norm_num
-  rw [e] at h
-  have h' : IsIntegral ℤ (1 / 2 : ℚ) :=
-    (isIntegral_algebraMap_iff (algebraMap ℚ ℝ).injective).mp h
-  obtain ⟨n, hn⟩ := IsIntegrallyClosed.isIntegral_iff.mp h'
-  have h2 : (n : ℚ) = 1 / 2 := by simpa using hn
-  have h3 : (2 * n : ℤ) = 1 := by
-    have : (2 * n : ℚ) = 1 := by rw [h2]; norm_num
-    exact_mod_cast this
-  omega
-
-/-- Conjecture 5.12 in A. Glazyrin and I. Pak, Domes over curves: the coloring exists for the planar
-unit rhombus with the diagonals `1/2` and `√15/2`. -/
-theorem exists_coloring_quarter :
-    ∃ c : EuclideanSpace ℝ (Fin 3) → Fin 3,
-      c (WithLp.toLp 2 ![1 / 4, 0, 0]) = 0 ∧
-      c (WithLp.toLp 2 ![0, √15 / 4, 0]) = 0 ∧
-      c (WithLp.toLp 2 ![-(1 / 4), 0, 0]) = 1 ∧
-      c (WithLp.toLp 2 ![0, -(√15 / 4), 0]) = 2 ∧
-      ∀ x y z : EuclideanSpace ℝ (Fin 3), dist x y = 1 → dist y z = 1 → dist z x = 1 →
-        c x = c y ∨ c y = c z ∨ c z = c x := by
-  refine exists_coloring_of_diagonal (1 / 4) (√15 / 4) ?_ not_isIntegral_half
-  rw [div_pow, div_pow, Real.sq_sqrt (by norm_num)]
-  norm_num
-
-/-- A planar unit rhombus whose diagonal `2 α` is no algebraic integer is not the boundary modulo 2 of
-a finite family of unit triangles; so it cannot be domed. -/
 theorem no_dome (α β : ℝ) (h : α ^ 2 + β ^ 2 = 1) (hα : ¬ IsIntegral ℤ (2 * α))
     {ι : Type*} [Fintype ι] (x y z : ι → EuclideanSpace ℝ (Fin 3))
     (hxy : ∀ i, dist (x i) (y i) = 1) (hyz : ∀ i, dist (y i) (z i) = 1)
