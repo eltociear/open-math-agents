@@ -44,3 +44,4 @@ theorem L3 : ∀ n : ℕ, (1 < n ∧ n.properDivisors.sum (fun d => d) = n) → 
 end LB3sq
 
 theorem OMA.solution : OMA.R_oeis_a254748_R1_H1_R1.H1 := fun n h1 h2 => LB3sq.L3 n h1 h2
+
