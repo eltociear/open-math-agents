@@ -184,20 +184,6 @@ def appellMFEBase (n : ℕ) : QLaurent :=
   else if 2 * n = 90 then ((1 / 2 : ℚ) : QLaurent)
   else 1
 
-set_option maxHeartbeats 2000000 in
-theorem half_Q_eq_one_sub_half_Q :
-    ((1 / 2 : ℚ) : QLaurent) = 1 - ((1 / 2 : ℚ) : QLaurent) := by
-  ext k
-  by_cases hk : k = 0
-  · subst k
-    change (HahnSeries.single (0 : ℤ) (1 / 2 : ℚ)).coeff 0 =
-      (1 - HahnSeries.single (0 : ℤ) (1 / 2 : ℚ)).coeff 0
-    simp [HahnSeries.coeff_sub]
-    norm_num
-  · change (HahnSeries.single (0 : ℤ) (1 / 2 : ℚ)).coeff k =
-      (1 - HahnSeries.single (0 : ℤ) (1 / 2 : ℚ)).coeff k
-    simp [HahnSeries.coeff_sub, hk]
-
 /- Nonnegative branch for the Appell-Lerch functional-equation normal form. -/
 set_option maxHeartbeats 2000000 in
 def appellMFENonneg : ℕ → QLaurent
@@ -442,99 +428,10 @@ theorem jCoeff_eq_sum_Icc_of_window_subset (a b e L U : ℤ) (hb : 0 < b)
 `jExp a b n` is at most a target degree `y` has `|n| ≤ jCoeffWindow a b y`.  (The
 window constant `4(|a|+|b|+|y|+2)` dominates the quadratic root growth, so a
 fixed window for `y` captures every root contributing at or below `y`.) -/
-set_option maxHeartbeats 2000000 in
-theorem jExp_root_le_target_window_right (a b y n : ℤ) (hb : 0 < b)
-    (hle : jExp a b n ≤ y) :
-    n ≤ jCoeffWindow a b y := by
-  have htw : jExpTwice a b n ≤ 2 * y := by
-    have := two_mul_jExp a b n; omega
-  unfold jExpTwice at htw
-  unfold jCoeffWindow
-  have hrw : 4 * ((a.natAbs : ℤ) + (b.natAbs : ℤ) + (y.natAbs : ℤ) + 2) =
-      4 * (|a| + |b| + |y| + 2) := by
-    rw [Int.natCast_natAbs, Int.natCast_natAbs, Int.natCast_natAbs]
-  rw [hrw]
-  by_contra hlt
-  have hn_gt : 4 * (|a| + |b| + |y| + 2) < n := by omega
-  have hb1 : 1 ≤ b := by omega
-  have hA : -|a| ≤ a := neg_abs_le a
-  have hy : y ≤ |y| := le_abs_self y
-  have hAn : 0 ≤ |a| := abs_nonneg a
-  have hBn : 0 ≤ |b| := abs_nonneg b
-  have hYn : 0 ≤ |y| := abs_nonneg y
-  have hn_pos : 0 < n := by nlinarith
-  have hbterm : n * (n - 1) ≤ b * (n * (n - 1)) := by nlinarith [mul_nonneg hn_pos.le (by omega : (0:ℤ) ≤ n - 1)]
-  nlinarith [sq_nonneg (n - (2 * |a| + 2)), hn_gt, mul_nonneg hAn hn_pos.le]
-
-set_option maxHeartbeats 2000000 in
-theorem jExp_root_le_target_window_left (a b y n : ℤ) (hb : 0 < b)
-    (hle : jExp a b n ≤ y) :
-    -jCoeffWindow a b y ≤ n := by
-  have htw : jExpTwice a b n ≤ 2 * y := by
-    have := two_mul_jExp a b n; omega
-  unfold jExpTwice at htw
-  unfold jCoeffWindow
-  have hrw : 4 * ((a.natAbs : ℤ) + (b.natAbs : ℤ) + (y.natAbs : ℤ) + 2) =
-      4 * (|a| + |b| + |y| + 2) := by
-    rw [Int.natCast_natAbs, Int.natCast_natAbs, Int.natCast_natAbs]
-  rw [hrw]
-  by_contra hlt
-  have hn_lt : n < -(4 * (|a| + |b| + |y| + 2)) := by omega
-  have hb1 : 1 ≤ b := by omega
-  have hA : a ≤ |a| := le_abs_self a
-  have hy : y ≤ |y| := le_abs_self y
-  have hAn : 0 ≤ |a| := abs_nonneg a
-  have hBn : 0 ≤ |b| := abs_nonneg b
-  have hYn : 0 ≤ |y| := abs_nonneg y
-  have hn_neg : n < 0 := by nlinarith
-  have hbterm : n * (n - 1) ≤ b * (n * (n - 1)) := by
-    nlinarith [mul_nonneg_of_nonpos_of_nonpos hn_neg.le (by omega : n - 1 ≤ 0)]
-  nlinarith [sq_nonneg (n + (2 * |a| + 2)), hn_lt, mul_nonneg hAn (by omega : (0:ℤ) ≤ -n)]
-
 /- Expand `jCoeff` on a fixed symmetric window that captures every root whose
 exponent is at most `y`: valid whenever `e ≤ y` and `jCoeffWindow a b y ≤ W`.
 Both the canonical `e`-window sum and the fixed `[-W,W]` sum equal the sum over
 roots, which lie in `[-W,W]` by the target-window root bound. -/
-set_option maxHeartbeats 2000000 in
-theorem jCoeff_eq_sum_Icc_of_roots_le (a b e y W : ℤ) (hb : 0 < b)
-    (hey : e ≤ y) (hW : jCoeffWindow a b y ≤ W) :
-    jCoeff a b e =
-      ∑ n ∈ Finset.Icc (-W) W, if jExp a b n = e then negOnePowIntQ n else 0 := by
-  -- both sides reduce, over the union window, to the same root sum
-  set U : Finset ℤ :=
-    Finset.Icc (-(jCoeffWindow a b e)) (jCoeffWindow a b e) ∪ Finset.Icc (-W) W
-    with hU
-  have hroot_mem : ∀ n : ℤ, jExp a b n = e →
-      n ∈ Finset.Icc (-(jCoeffWindow a b e)) (jCoeffWindow a b e) ∧
-      n ∈ Finset.Icc (-W) W := by
-    intro n hroot
-    have hle : jExp a b n ≤ y := by rw [hroot]; exact hey
-    refine ⟨?_, ?_⟩
-    · rw [Finset.mem_Icc]
-      exact ⟨jExp_root_le_window_left a b e n hb hroot,
-        jExp_root_le_window_right a b e n hb hroot⟩
-    · rw [Finset.mem_Icc]
-      have hl := jExp_root_le_target_window_left a b y n hb hle
-      have hr := jExp_root_le_target_window_right a b y n hb hle
-      omega
-  have hleft : jCoeff a b e =
-      ∑ n ∈ U, if jExp a b n = e then negOnePowIntQ n else 0 := by
-    rw [jCoeff_eq_window_sum a b e hb]
-    refine Finset.sum_subset (Finset.subset_union_left) ?_
-    intro n _hn hnot
-    by_cases hroot : jExp a b n = e
-    · exact absurd (hroot_mem n hroot).1 hnot
-    · simp [hroot]
-  have hright : (∑ n ∈ Finset.Icc (-W) W,
-        if jExp a b n = e then negOnePowIntQ n else 0) =
-      ∑ n ∈ U, if jExp a b n = e then negOnePowIntQ n else 0 := by
-    refine Finset.sum_subset (Finset.subset_union_right) ?_
-    intro n _hn hnot
-    by_cases hroot : jExp a b n = e
-    · exact absurd (hroot_mem n hroot).2 hnot
-    · simp [hroot]
-  rw [hleft, hright]
-
 set_option maxHeartbeats 2000000 in
 theorem jCoeff_symm (a b e : ℤ) (hb : 0 < b) :
     jCoeff a b e = jCoeff (b - a) b e := by
@@ -682,39 +579,6 @@ set_option maxHeartbeats 2000000 in
 theorem jLaurent_shift_one (a b : ℤ) (hb : 0 < b) :
     jLaurent (a + b) b = -Qpow (-a) * jLaurent a b := by
   simpa [jShiftExp, negOnePowIntQ] using jLaurent_shift a b 1 hb
-
-set_option maxHeartbeats 2000000 in
-theorem jLaurent_zero (b : ℤ) (hb : 0 < b) :
-    jLaurent 0 b = 0 := by
-  have hsym : jLaurent 0 b = jLaurent b b := by
-    simpa using jLaurent_symm 0 b hb
-  have hshift : jLaurent b b = -jLaurent 0 b := by
-    simpa using jLaurent_shift_one 0 b hb
-  have hself : jLaurent 0 b = -jLaurent 0 b := by
-    calc
-      jLaurent 0 b = jLaurent b b := hsym
-      _ = -jLaurent 0 b := hshift
-  ext e
-  simp only [HahnSeries.coeff_zero]
-  have hc := congrArg (fun s : QLaurent => s.coeff e) hself
-  simp only [HahnSeries.coeff_neg] at hc
-  linarith
-
-set_option maxHeartbeats 2000000 in
-theorem jLaurent_period_zero (b k : ℤ) (hb : 0 < b) :
-    jLaurent (b * k) b = 0 := by
-  have hshift := jLaurent_shift 0 b k hb
-  simpa [jLaurent_zero b hb] using hshift
-
-set_option maxHeartbeats 2000000 in
-theorem jLaurent_self_zero (b : ℤ) (hb : 0 < b) :
-    jLaurent b b = 0 := by
-  simpa using jLaurent_period_zero b 1 hb
-
-set_option maxHeartbeats 2000000 in
-theorem jLaurent_neg (b : ℤ) (hb : 0 < b) :
-    jLaurent (-b) b = 0 := by
-  simpa using jLaurent_period_zero b (-1) hb
 
 /-! ## JTP product bridge for `jLaurent` -/
 
@@ -953,15 +817,6 @@ set_option maxHeartbeats 2000000 in
 @[simp] theorem partitionWeight_cons (n : Nat) (l : List Nat) :
     partitionWeight (n :: l) = n + partitionWeight l := rfl
 
-set_option maxHeartbeats 2000000 in
-theorem partitionWeight_append (l1 l2 : List Nat) :
-    partitionWeight (l1 ++ l2) = partitionWeight l1 + partitionWeight l2 := by
-  induction l1 with
-  | nil =>
-      simp [partitionWeight]
-  | cons a t ih =>
-      simpa [partitionWeight, Nat.add_assoc] using congrArg (fun x => a + x) ih
-
 /-! ### Triangular and pentagonal numbers (Ch 1, Ch 4) -/
 
 /- Triangular number `n (n + 1) / 2`. -/
@@ -977,23 +832,7 @@ set_option maxHeartbeats 2000000 in
   simp [triangular]
 
 /- `triangular` recursion: T(n+1) = T(n) + (n+1). -/
-set_option maxHeartbeats 2000000 in
-theorem triangular_succ (n : Nat) :
-    triangular (Nat.succ n) = triangular n + Nat.succ n := by
-  simpa [triangular, Nat.succ_eq_add_one, Nat.mul_comm] using Nat.triangle_succ (Nat.succ n)
-
 /- `triangular` doubled is n(n+1). -/
-set_option maxHeartbeats 2000000 in
-theorem two_mul_triangular (n : Nat) :
-    2 * triangular n = n * (n + 1) := by
-  have hchoose : Nat.choose (n + 1) 2 = triangular n := by
-    rw [Nat.choose_two_right]
-    simp [triangular, Nat.mul_comm]
-  have hmul := Nat.add_one_mul_choose_eq n 1
-  simp [Nat.choose_one_right] at hmul
-  rw [hchoose] at hmul
-  simpa [Nat.mul_comm] using hmul.symm
-
 /- Pentagonal number `k (3k - 1) / 2`, used in Euler's pentagonal theorem. -/
 set_option maxHeartbeats 2000000 in
 def pentagonalNumber (k : Nat) : Nat :=
@@ -1007,51 +846,10 @@ set_option maxHeartbeats 2000000 in
   simp [pentagonalNumber]
 
 /- pentagonalNumber recursion: P(k+1) = P(k) + (3k+1). -/
-set_option maxHeartbeats 2000000 in
-theorem pentagonalNumber_succ (k : Nat) :
-    pentagonalNumber (Nat.succ k) = pentagonalNumber k + (3 * k + 1) := by
-  have hp : ∀ k : Nat, pentagonalNumber k = Nat.choose k 2 + k * k := by
-    intro k
-    unfold pentagonalNumber
-    rw [Nat.choose_two_right]
-    have hnum : k * (3 * k - 1) = k * (k - 1) + 2 * (k * k) := by
-      cases k with
-      | zero =>
-          norm_num
-      | succ j =>
-          have h₁ : 3 * (j + 1) - 1 = 3 * j + 2 := by omega
-          have h₂ : j + 1 - 1 = j := by omega
-          rw [h₁, h₂]
-          ring
-    rw [hnum]
-    rw [Nat.add_mul_div_left _ _ (by decide : 0 < 2)]
-  rw [hp (Nat.succ k), hp k]
-  have hchoose : Nat.choose (Nat.succ k) 2 = Nat.choose k 2 + k := by
-    rw [show 2 = Nat.succ 1 by rfl, Nat.choose_succ_succ]
-    simp [Nat.choose_one_right, Nat.add_comm]
-  rw [hchoose, Nat.succ_eq_add_one]
-  ring
-
 /- Concrete value of the second pentagonal number. -/
-set_option maxHeartbeats 2000000 in
-theorem pentagonalNumber_two : pentagonalNumber 2 = 5 := by
-  norm_num [pentagonalNumber]
-
 /- Concrete value of the third pentagonal number. -/
-set_option maxHeartbeats 2000000 in
-theorem pentagonalNumber_three : pentagonalNumber 3 = 12 := by
-  norm_num [pentagonalNumber]
-
 /- Concrete value of the fourth pentagonal number. -/
-set_option maxHeartbeats 2000000 in
-theorem pentagonalNumber_four : pentagonalNumber 4 = 22 := by
-  norm_num [pentagonalNumber]
-
 /- Concrete value of the fifth pentagonal number. -/
-set_option maxHeartbeats 2000000 in
-theorem pentagonalNumber_five : pentagonalNumber 5 = 35 := by
-  norm_num [pentagonalNumber]
-
 /-! ### q-Pochhammer (Ch 1) -/
 
 section CommRing
@@ -1096,26 +894,6 @@ set_option maxHeartbeats 2000000 in
 set_option maxHeartbeats 2000000 in
 @[simp] theorem qPochhammer_one_succ (n : Nat) :
     qPochhammer (R := R) 1 (Nat.succ n) = 0 := by
-  simp [qPochhammer]
-
-set_option maxHeartbeats 2000000 in
-theorem qPochhammer_one (q : R) :
-    qPochhammer q 1 = 1 - q := by
-  simp [qPochhammer]
-
-set_option maxHeartbeats 2000000 in
-theorem qPochhammer_two (q : R) :
-    qPochhammer q 2 = (1 - q) * (1 - q ^ 2) := by
-  simp [qPochhammer]
-
-set_option maxHeartbeats 2000000 in
-theorem qPochhammer_three (q : R) :
-    qPochhammer q 3 = (1 - q) * (1 - q ^ 2) * (1 - q ^ 3) := by
-  simp [qPochhammer]
-
-set_option maxHeartbeats 2000000 in
-theorem qPochhammer_four (q : R) :
-    qPochhammer q 4 = (1 - q) * (1 - q ^ 2) * (1 - q ^ 3) * (1 - q ^ 4) := by
   simp [qPochhammer]
 
 set_option maxHeartbeats 2000000 in
@@ -1164,36 +942,6 @@ set_option maxHeartbeats 2000000 in
 @[simp] theorem bilateralSum_succ (f : Int → R) (n : Nat) :
     bilateralSum f (Nat.succ n) =
       bilateralSum f n + (f (n + 1 : Int) + f (-(n + 1 : Int))) := rfl
-
-set_option maxHeartbeats 2000000 in
-theorem bilateralSum_congr {f g : Int → R} :
-    ∀ n : Nat, (∀ j : Int, -(n : Int) ≤ j ∧ j ≤ (n : Int) → f j = g j) →
-      bilateralSum f n = bilateralSum g n := by
-  intro n
-  induction n with
-  | zero =>
-      intro h
-      exact h 0 (by omega)
-  | succ n ih =>
-      intro h
-      rw [bilateralSum_succ, bilateralSum_succ]
-      have hprev : bilateralSum f n = bilateralSum g n := by
-        exact ih (by
-          intro j hj
-          exact h j (by omega))
-      have hpos : f (n + 1 : Int) = g (n + 1 : Int) := h (n + 1 : Int) (by omega)
-      have hneg : f (-(n + 1 : Int)) = g (-(n + 1 : Int)) := h (-(n + 1 : Int)) (by omega)
-      rw [hprev, hpos, hneg]
-
-set_option maxHeartbeats 2000000 in
-theorem bilateralSum_neg (f : Int → R) (n : Nat) :
-    bilateralSum (fun j => f (-j)) n = bilateralSum f n := by
-  induction n with
-  | zero =>
-      simp
-  | succ n ih =>
-      rw [bilateralSum_succ, bilateralSum_succ, ih]
-      simp [add_comm]
 
 /-! ### Gaussian (q-binomial) coefficients (Ch 3) -/
 
@@ -1292,10 +1040,6 @@ set_option maxHeartbeats 2000000 in
 
 /- The `n = 1` case is fully proved and serves as a first Lean exercise. -/
 set_option maxHeartbeats 2000000 in
-theorem qBinomial_one (q x : R) : qBinomialLHS q x 1 = qBinomialRHS q x 1 := by
-  exact Eq.trans (qBinomialLHS_one q x) (Eq.symm (qBinomialRHS_one q x))
-
-set_option maxHeartbeats 2000000 in
 lemma natSum_congr_le {f g : Nat → R} :
     ∀ n, (∀ k, k ≤ n → f k = g k) → natSum f n = natSum g n
   | 0, h => by simp [h 0 (by omega)]
@@ -1365,125 +1109,9 @@ set_option maxHeartbeats 2000000 in
       simp [gaussianBinom, gaussianBinom_self q n]
 
 set_option maxHeartbeats 2000000 in
-lemma gaussianBinom_pascal_alt (q : R) :
-    ∀ (n k : Nat), k ≤ n →
-      gaussianBinom q (Nat.succ n) (Nat.succ k) =
-        q ^ Nat.succ k * gaussianBinom q n (Nat.succ k) +
-        gaussianBinom q n k
-  | 0, 0, _ => by simp [gaussianBinom]
-  | 0, Nat.succ k, hk => by omega
-  | Nat.succ n, k, hk => by
-      rcases Nat.eq_or_lt_of_le hk with rfl | hklt
-      · simp [gaussianBinom]
-      · have hkn : k ≤ n := by omega
-        cases k with
-        | zero =>
-            calc
-              gaussianBinom q (Nat.succ (Nat.succ n)) 1 =
-                  gaussianBinom q (Nat.succ n) 1 + q ^ Nat.succ n := by
-                simp [gaussianBinom]
-              _ = (q * gaussianBinom q n 1 + 1) + q ^ Nat.succ n := by
-                rw [gaussianBinom_pascal_alt q n 0 (by omega)]
-                simp
-              _ = q * (gaussianBinom q n 1 + q ^ n) + 1 := by
-                rw [pow_succ]
-                ring
-              _ = q ^ 1 * gaussianBinom q (Nat.succ n) 1 +
-                  gaussianBinom q (Nat.succ n) 0 := by
-                simp [gaussianBinom]
-        | succ j =>
-            have hjn : j ≤ n := by omega
-            have hsjn : Nat.succ j ≤ n := by omega
-            have hpow_left :
-                q ^ (n - j) * q ^ Nat.succ j = q ^ Nat.succ n := by
-              rw [← pow_add]
-              congr 1
-              omega
-            have hpow_right :
-                q ^ Nat.succ (Nat.succ j) * q ^ (n - Nat.succ j) =
-                  q ^ Nat.succ n := by
-              rw [mul_comm, ← pow_add]
-              congr 1
-              omega
-            calc
-              gaussianBinom q (Nat.succ (Nat.succ n)) (Nat.succ (Nat.succ j)) =
-                  gaussianBinom q (Nat.succ n) (Nat.succ (Nat.succ j)) +
-                    q ^ (n - j) * gaussianBinom q (Nat.succ n) (Nat.succ j) := by
-                simp [gaussianBinom, Nat.succ_sub_succ_eq_sub]
-              _ =
-                  (q ^ Nat.succ (Nat.succ j) *
-                      gaussianBinom q n (Nat.succ (Nat.succ j)) +
-                    gaussianBinom q n (Nat.succ j)) +
-                    q ^ (n - j) *
-                      (q ^ Nat.succ j * gaussianBinom q n (Nat.succ j) +
-                        gaussianBinom q n j) := by
-                rw [gaussianBinom_pascal_alt q n (Nat.succ j) hsjn]
-                rw [gaussianBinom_pascal_alt q n j hjn]
-              _ =
-                  q ^ Nat.succ (Nat.succ j) *
-                    (gaussianBinom q n (Nat.succ (Nat.succ j)) +
-                      q ^ (n - Nat.succ j) * gaussianBinom q n (Nat.succ j)) +
-                    (gaussianBinom q n (Nat.succ j) +
-                  q ^ (n - j) * gaussianBinom q n j) := by
-                repeat rw [mul_add]
-                repeat rw [← mul_assoc]
-                rw [hpow_left, hpow_right]
-                ring
-              _ =
-                  q ^ Nat.succ (Nat.succ j) *
-                      gaussianBinom q (Nat.succ n) (Nat.succ (Nat.succ j)) +
-                    gaussianBinom q (Nat.succ n) (Nat.succ j) := by
-                simp [gaussianBinom]
-
-set_option maxHeartbeats 2000000 in
-lemma gaussianBinom_symm (q : R) :
-    ∀ n k, k ≤ n → gaussianBinom q n k = gaussianBinom q n (n - k)
-  | 0, 0, _ => by simp
-  | 0, Nat.succ k, hk => by omega
-  | Nat.succ n, 0, _ => by simp
-  | Nat.succ n, Nat.succ k, hk => by
-      rcases Nat.eq_or_lt_of_le hk with hk_eq | hklt
-      · have : k = n := by omega
-        subst k
-        simp
-      · have hkn : k ≤ n := by omega
-        rw [gaussianBinom]
-        rw [show Nat.succ n - Nat.succ k = n - k by omega]
-        cases hdiff : n - k with
-        | zero =>
-            omega
-        | succ d =>
-            rw [gaussianBinom_pascal_alt q n d (by omega)]
-            have hsym_k : gaussianBinom q n k = gaussianBinom q n (n - k) :=
-              gaussianBinom_symm q n k hkn
-            have hsym_succ :
-                gaussianBinom q n (Nat.succ k) = gaussianBinom q n d := by
-              rw [gaussianBinom_symm q n (Nat.succ k) (by omega)]
-              rw [show n - Nat.succ k = d by omega]
-            have hsym_k' :
-                gaussianBinom q n k = gaussianBinom q n (Nat.succ d) := by
-              simpa [hdiff] using hsym_k
-            rw [hsym_succ, hsym_k']
-            rw [pow_succ]
-            ring
-
-set_option maxHeartbeats 2000000 in
 lemma qBinomialTerm_zero (q x : R) (n : Nat) :
     qBinomialTerm q x n 0 = 1 := by
   simp [qBinomialTerm]
-
-set_option maxHeartbeats 2000000 in
-theorem qBinomialTerm_one_zero (q x : R) : qBinomialTerm q x 1 0 = 1 := by
-  simp [qBinomialTerm, gaussianBinom]
-
-set_option maxHeartbeats 2000000 in
-theorem qBinomialTerm_one_one (q x : R) : qBinomialTerm q x 1 1 = x := by
-  simp [qBinomialTerm, gaussianBinom]
-
-set_option maxHeartbeats 2000000 in
-theorem qBinomialTerm_n_n (q x : R) (n : Nat) :
-    qBinomialTerm q x n n = q ^ (n * (n - 1) / 2) * x ^ n := by
-  simp [qBinomialTerm, gaussianBinom_self]
 
 set_option maxHeartbeats 2000000 in
 lemma qBinomialTerm_succ_row_succ (q x : R) (n k : Nat) :
@@ -1667,26 +1295,6 @@ theorem gaussianBinom_center_sub_mul_qPochhammer_eq (q : R) (n r : Nat) (hr : r 
 
 /- Chan Eq (3.10): the finite q-Pochhammer symbol satisfies
 `(1 - z) (zq; q)_n = (1 - z q^n) (z; q)_n`. -/
-set_option maxHeartbeats 2000000 in
-theorem qPoch_functional_eq (q z : R) :
-    ∀ n : Nat,
-      (1 - z) * qPoch (z * q) q n = (1 - z * q ^ n) * qPoch z q n := by
-  intro n
-  induction n with
-  | zero =>
-      simp
-  | succ n ih =>
-      rw [qPoch_succ, qPoch_succ]
-      calc
-        (1 - z) * (qPoch (z * q) q n * (1 - (z * q) * q ^ n)) =
-            (1 - (z * q) * q ^ n) * ((1 - z) * qPoch (z * q) q n) := by
-          ring
-        _ = (1 - (z * q) * q ^ n) * ((1 - z * q ^ n) * qPoch z q n) := by
-          rw [ih]
-        _ = (1 - z * q ^ Nat.succ n) * (qPoch z q n * (1 - z * q ^ n)) := by
-          rw [pow_succ]
-          ring
-
 /- Multiplicative splitting of the finite q-Pochhammer symbol:
 `(a; q)_{m+n} = (a; q)_m (a q^m; q)_n`. -/
 set_option maxHeartbeats 2000000 in
@@ -1773,41 +1381,12 @@ def finiteJTPRHS (q z : R) (n : Nat) : R :=
   natSum (fun k => finiteJTPSummand q z n k) (2 * n)
 
 /- The `n = 0` finite Jacobi triple product check. -/
-set_option maxHeartbeats 2000000 in
-theorem finite_jacobi_triple_product_zero (q z : R) :
-    qPoch z q 0 * qPoch (z⁻¹ * q) q 0 = finiteJTPRHS q z 0 := by
-  simp [finiteJTPRHS, finiteJTPSummand]
-
 /-
 The `n = 1` finite Jacobi triple product check:
 `(1 - z) (1 - z^{-1} q) = -q z^{-1} + (1 + q) - z`.
 -/
-set_option maxHeartbeats 2000000 in
-theorem finite_jacobi_triple_product_one (q z : R) (hz : z ≠ 0) :
-    qPoch z q 1 * qPoch (z⁻¹ * q) q 1 = finiteJTPRHS q z 1 := by
-  norm_num [finiteJTPRHS, finiteJTPSummand, qPoch, gaussianBinom, natSum]
-  field_simp [hz]
-  ring_nf
-
 /- The `n = 2` finite Jacobi triple product check. -/
-set_option maxHeartbeats 2000000 in
-theorem finite_jacobi_triple_product_two (q z : R) (hz : z ≠ 0) :
-    qPoch z q 2 * qPoch (z⁻¹ * q) q 2 = finiteJTPRHS q z 2 := by
-  norm_num [finiteJTPRHS, finiteJTPSummand, qPoch, gaussianBinom, natSum]
-  field_simp [hz]
-  rw [show Int.toNat (3 : Int) = 3 by rfl]
-  ring_nf
-
 /- The `n = 3` finite Jacobi triple product check. -/
-set_option maxHeartbeats 2000000 in
-theorem finite_jacobi_triple_product_three (q z : R) (hz : z ≠ 0) :
-    qPoch z q 3 * qPoch (z⁻¹ * q) q 3 = finiteJTPRHS q z 3 := by
-  norm_num [finiteJTPRHS, finiteJTPSummand, qPoch, gaussianBinom, natSum]
-  field_simp [hz]
-  rw [show Int.toNat (3 : Int) = 3 by rfl]
-  rw [show Int.toNat (6 : Int) = 6 by rfl]
-  ring_nf
-
 set_option maxHeartbeats 2000000 in
 lemma triangular_succ_add (n : Nat) :
     triangular (Nat.succ n) = triangular n + Nat.succ n := by
@@ -2022,45 +1601,7 @@ After the substitution `q ↦ q²`, `z ↦ -zq`, a finite-JTP summand is exactly
 the Laurent monomial `z^l q^{l²}` times the finite Gaussian factor, where
 `l = k - n`.
 -/
-set_option maxHeartbeats 2000000 in
-theorem finiteJTPSummand_qsq_neg_zq (q z : ℂ) (hq : q ≠ 0) (n k : Nat) :
-    finiteJTPSummand (q ^ 2) (-(z * q)) n k =
-      gaussianBinom (q ^ 2) (2 * n) k * z ^ ((k : Int) - (n : Int)) *
-        q ^ (((k : Int) - (n : Int)) ^ 2) := by
-  simp only [finiteJTPSummand]
-  set l : Int := (k : Int) - (n : Int)
-  have hl_nonneg : 0 ≤ l * (l - 1) / 2 := int_l_mul_l_sub_one_div_two_nonneg l
-  have htwo : (2 : Int) ∣ l * (l - 1) := int_two_dvd_mul_pred l
-  have hpow : (q ^ 2) ^ (l * (l - 1) / 2).toNat = q ^ (l * (l - 1)) := by
-    have hto : (((l * (l - 1) / 2).toNat : Int) = l * (l - 1) / 2) :=
-      Int.toNat_of_nonneg hl_nonneg
-    rw [← zpow_natCast (q ^ 2) (l * (l - 1) / 2).toNat]
-    rw [hto]
-    change (q ^ (2 : ℤ)) ^ (l * (l - 1) / 2) = q ^ (l * (l - 1))
-    rw [← zpow_mul q (2 : ℤ) (l * (l - 1) / 2)]
-    congr 1
-    have hdiv := Int.ediv_mul_cancel htwo
-    omega
-  rw [hpow]
-  rw [show -(-(z * q)) = z * q by ring]
-  rw [mul_zpow]
-  rw [show gaussianBinom (q ^ 2) (2 * n) k * q ^ (l * (l - 1)) * (z ^ l * q ^ l) =
-      gaussianBinom (q ^ 2) (2 * n) k * z ^ l * (q ^ (l * (l - 1)) * q ^ l) by
-    ring]
-  rw [← zpow_add₀ hq]
-  congr 2
-  ring
-
 /- The finite-JTP RHS after `q ↦ q²`, `z ↦ -zq` as a weighted symmetric Laurent sum. -/
-set_option maxHeartbeats 2000000 in
-theorem finiteJTPRHS_qsq_neg_zq (q z : ℂ) (hq : q ≠ 0) (n : Nat) :
-    finiteJTPRHS (q ^ 2) (-(z * q)) n =
-      natSum (fun k =>
-        gaussianBinom (q ^ 2) (2 * n) k * z ^ ((k : Int) - (n : Int)) *
-          q ^ (((k : Int) - (n : Int)) ^ 2)) (2 * n) := by
-  unfold finiteJTPRHS
-  exact natSum_congr_le (2 * n) fun k _ => finiteJTPSummand_qsq_neg_zq q z hq n k
-
 /- The core sum identity: `(-z)^n * finiteJTPRHS = qPoch(z/q^n, q, 2n) * q^{tri n}`. -/
 set_option maxHeartbeats 2000000 in
 private lemma finiteJTPRHS_mul_neg_z_pow (q z : R) (hz : z ≠ 0) (hq : q ≠ 0) (n : Nat) :
@@ -2694,25 +2235,6 @@ theorem coeff_jTripleProductInfPS_eq_coeff_partial
   exact tendsto_nhds_unique h_coeff_tendsto h_const_tendsto
 
 set_option maxHeartbeats 2000000 in
-theorem jExpTwice_pos_of_ne_zero_of_pos_lt (a b n : ℤ)
-    (ha : 0 < a) (hab : a < b) (hn : n ≠ 0) :
-    0 < jExpTwice a b n := by
-  have hb : 0 < b := by omega
-  unfold jExpTwice
-  by_cases hnpos : 0 < n
-  · have hfac : 0 < b * (n - 1) + 2 * a := by
-      have hn1 : 0 ≤ n - 1 := by omega
-      nlinarith [mul_nonneg (by omega : 0 ≤ b) hn1]
-    have hmul : 0 < n * (b * (n - 1) + 2 * a) := mul_pos hnpos hfac
-    nlinarith
-  · have hnneg : n < 0 := by omega
-    have hfac : b * (n - 1) + 2 * a < 0 := by
-      have hnle : n - 1 ≤ -2 := by omega
-      nlinarith [mul_le_mul_of_nonneg_left hnle (by omega : 0 ≤ b)]
-    have hmul : 0 < n * (b * (n - 1) + 2 * a) := mul_pos_of_neg_of_neg hnneg hfac
-    nlinarith
-
-set_option maxHeartbeats 2000000 in
 theorem abs_le_jExp_of_pos_lt (a b n : ℤ) (ha : 0 < a) (hab : a < b) :
     |n| ≤ jExp a b n := by
   have hb : 0 < b := by omega
@@ -3059,39 +2581,6 @@ theorem jLaurent_nat_eq_jTripleProductInfPS
       _ = lcoeff ((jTripleProductInfPS A B : ℚ⟦X⟧) : QLaurent) (d : ℤ) := by
               rw [lcoeff, LaurentSeries.coeff_coe_powerSeries]
 
-set_option maxHeartbeats 2000000 in
-theorem jLaurent_eq_tripleProductInf (a b : ℤ) (ha : 0 < a) (hab : a < b) :
-    jLaurent a b =
-      ((qPochAPPS ℚ b.toNat b.toNat : ℚ⟦X⟧) : QLaurent) *
-        ((qPochAPPS ℚ a.toNat b.toNat : ℚ⟦X⟧) : QLaurent) *
-          ((qPochAPPS ℚ (b - a).toNat b.toNat : ℚ⟦X⟧) : QLaurent) := by
-  let A : ℕ := a.toNat
-  let B : ℕ := b.toNat
-  have hA : 0 < A := by
-    dsimp [A]
-    omega
-  have hAB : A < B := by
-    dsimp [A, B]
-    omega
-  have hAcast : (A : ℤ) = a := by
-    dsimp [A]
-    omega
-  have hBcast : (B : ℤ) = b := by
-    dsimp [B]
-    omega
-  have hsub : B - A = (b - a).toNat := by
-    dsimp [A, B]
-    omega
-  have hnat := jLaurent_nat_eq_jTripleProductInfPS A B hA hAB
-  rw [← hAcast, ← hBcast]
-  rw [hnat]
-  unfold jTripleProductInfPS
-  rw [PowerSeries.coe_mul, PowerSeries.coe_mul]
-  rw [show ((B : ℤ).toNat) = B by omega,
-    show ((A : ℤ).toNat) = A by omega,
-    show (((B : ℤ) - (A : ℤ)).toNat) = B - A by omega]
-
-
 end
 end LTSScratch.Chan
 
@@ -3163,13 +2652,6 @@ set_option maxHeartbeats 2000000 in
   simp [thetaOp, formalDeriv]
 
 set_option maxHeartbeats 2000000 in
-theorem thetaOp_add [CommSemiring R] (f g : R⟦X⟧) :
-    thetaOp (f + g) = thetaOp f + thetaOp g := by
-  unfold thetaOp formalDeriv
-  rw [map_add]
-  ring
-
-set_option maxHeartbeats 2000000 in
 theorem thetaOp_sub [CommRing R] (f g : R⟦X⟧) :
     thetaOp (f - g) = thetaOp f - thetaOp g := by
   unfold thetaOp formalDeriv
@@ -3191,27 +2673,6 @@ theorem thetaOp_mul [CommSemiring R] (f g : R⟦X⟧) :
   rw [Derivation.leibniz]
   simp [smul_eq_mul]
   ring
-
-set_option maxHeartbeats 2000000 in
-theorem thetaOp_C_mul [CommSemiring R] (r : R) (f : R⟦X⟧) :
-    thetaOp (PowerSeries.C r * f) = PowerSeries.C r * thetaOp f := by
-  rw [thetaOp_mul, thetaOp_C]
-  ring
-
-set_option maxHeartbeats 2000000 in
-theorem thetaOp_X_mul [CommSemiring R] (f : R⟦X⟧) :
-    thetaOp (PowerSeries.X * f) = PowerSeries.X * f + PowerSeries.X * thetaOp f := by
-  rw [thetaOp_mul, thetaOp_X]
-  ring
-
-set_option maxHeartbeats 2000000 in
-theorem thetaOp_pow [CommSemiring R] (f : R⟦X⟧) (n : ℕ) :
-    thetaOp (f ^ n) = (n : R⟦X⟧) * f ^ (n - 1) * thetaOp f := by
-  unfold thetaOp formalDeriv
-  rw [Derivation.leibniz_pow]
-  simp [nsmul_eq_mul, smul_eq_mul]
-  ring
-
 
 end Ch15FormalDeriv
 end Pending
@@ -3791,16 +3252,6 @@ private def finSigmaNatEquivNat (k : ℕ) (hk : k ≠ 0) :
     intro n
     exact Nat.div_add_mod n k
 
-set_option maxHeartbeats 2000000 in
-private theorem Fin_prod_univ_ten {M : Type*} [CommMonoid M] (f : Fin 10 → M) :
-    (∏ i, f i) =
-      f 0 * f 1 * f 2 * f 3 * f 4 * f 5 * f 6 * f 7 * f 8 * f 9 := by
-  rw [show (Finset.univ : Finset (Fin 10)) = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9} by
-    ext i
-    fin_cases i <;> simp]
-  simp
-  ac_rfl
-
 /- Arithmetic-progression refinement of formal q-Pochhammer products. -/
 set_option maxHeartbeats 2000000 in
 theorem qPochAPPS_refine_mul_rat (r m k : ℕ) (hm : 0 < m) (hk : k ≠ 0) :
@@ -4187,54 +3638,6 @@ theorem negOnePowIntQ_eq_of_even_sub {m n : ℤ} (h : Even (m - n)) :
   exact_mod_cast ((Int.negOnePow_eq_iff m n).mpr h)
 
 set_option maxHeartbeats 2000000 in
-theorem negOnePowIntQ_add_one (n : ℤ) :
-    negOnePowIntQ (n + 1) = -negOnePowIntQ n := by
-  rw [negOnePowIntQ_add]
-  norm_num [negOnePowIntQ]
-
-set_option maxHeartbeats 2000000 in
-theorem negOnePowIntQ_eq_neg_of_odd_sub {m n : ℤ} (h : Odd (m - n)) :
-    negOnePowIntQ m = -negOnePowIntQ n := by
-  have heven : Even (m - (n + 1)) := by
-    rcases h with ⟨k, hk⟩
-    refine ⟨k, ?_⟩
-    omega
-  rw [negOnePowIntQ_eq_of_even_sub heven, negOnePowIntQ_add_one]
-
-set_option maxHeartbeats 2000000 in
-private theorem negOnePowIntQ_of_even {n : ℤ} (h : Even n) :
-    negOnePowIntQ n = 1 := by
-  rw [negOnePowIntQ_eq_negOnePow]
-  rw [Int.negOnePow_even]
-  · norm_num
-  · exact h
-
-set_option maxHeartbeats 2000000 in
-private theorem negOnePowIntQ_of_odd {n : ℤ} (h : Odd n) :
-    negOnePowIntQ n = -1 := by
-  rcases h with ⟨k, hk⟩
-  rw [hk]
-  rw [negOnePowIntQ_add]
-  rw [negOnePowIntQ_of_even (show Even (2 * k) from ⟨k, by ring⟩)]
-  norm_num [negOnePowIntQ]
-
-set_option maxHeartbeats 2000000 in
-private theorem odd_of_not_two_dvd {n : ℤ} (h : ¬ 2 ∣ n) : Odd n := by
-  rw [← Int.not_even_iff_odd]
-  intro he
-  rcases he with ⟨k, hk⟩
-  apply h
-  refine ⟨k, ?_⟩
-  omega
-
-set_option maxHeartbeats 2000000 in
-private theorem not_two_dvd_of_odd {n : ℤ} (h : Odd n) : ¬ 2 ∣ n := by
-  intro he
-  rcases h with ⟨k, hk⟩
-  rcases he with ⟨l, hl⟩
-  omega
-
-set_option maxHeartbeats 2000000 in
 theorem jQuadTerm_eq_Qpow (a₁ a₂ a₃ a₄ M : ℤ) (u : ZQuad) :
     jQuadTerm a₁ a₂ a₃ a₄ M u =
       ((negOnePowIntQ u.sum : ℚ) : QLaurent) *
@@ -4535,232 +3938,6 @@ private theorem riemannEvenLR_involutive (u : ZQuad) (h : 2 ∣ u.sum) :
     omega
 
 set_option maxHeartbeats 2000000 in
-private theorem riemannOddLR₂_sum_eq (u : ZQuad) (h : ¬ 2 ∣ u.sum) :
-    (riemannOddLR₂ u).sum = 2 * u.p + 1 := by
-  rcases u with ⟨p, q, r, s⟩
-  have hodd : Odd (p + q + r + s) := odd_of_not_two_dvd h
-  rcases hodd with ⟨k, hk⟩
-  change p + q + r + s = 2 * k + 1 at hk
-  unfold riemannOddLR₂ ZQuad.sum
-  dsimp
-  have hxdiv : 2 ∣ p + q + r + s - 1 := by refine ⟨k, by omega⟩
-  have hydiv : 2 ∣ p + q - r - s + 1 := by refine ⟨k - r - s + 1, by omega⟩
-  have hzdiv : 2 ∣ p - q + r - s + 1 := by refine ⟨k - q - s + 1, by omega⟩
-  have hwdiv : 2 ∣ p - q - r + s + 1 := by refine ⟨k - q - r + 1, by omega⟩
-  have hx : 2 * ((p + q + r + s - 1) / 2) = p + q + r + s - 1 :=
-    Int.mul_ediv_cancel' hxdiv
-  have hy : 2 * ((p + q - r - s + 1) / 2) = p + q - r - s + 1 :=
-    Int.mul_ediv_cancel' hydiv
-  have hz : 2 * ((p - q + r - s + 1) / 2) = p - q + r - s + 1 :=
-    Int.mul_ediv_cancel' hzdiv
-  have hw : 2 * ((p - q - r + s + 1) / 2) = p - q - r + s + 1 :=
-    Int.mul_ediv_cancel' hwdiv
-  omega
-
-set_option maxHeartbeats 2000000 in
-private theorem riemannOddLR₂_odd (u : ZQuad) (h : ¬ 2 ∣ u.sum) :
-    ¬ 2 ∣ (riemannOddLR₂ u).sum := by
-  have hsum := riemannOddLR₂_sum_eq u h
-  apply not_two_dvd_of_odd
-  refine ⟨u.p, ?_⟩
-  omega
-
-set_option maxHeartbeats 2000000 in
-private theorem riemannOddLR₂_involutive (u : ZQuad) (h : ¬ 2 ∣ u.sum) :
-    riemannOddLR₂ (riemannOddLR₂ u) = u := by
-  rcases u with ⟨p, q, r, s⟩
-  have hodd : Odd (p + q + r + s) := odd_of_not_two_dvd h
-  rcases hodd with ⟨k, hk⟩
-  change p + q + r + s = 2 * k + 1 at hk
-  unfold riemannOddLR₂
-  dsimp
-  have hxdiv : 2 ∣ p + q + r + s - 1 := by refine ⟨k, by omega⟩
-  have hydiv : 2 ∣ p + q - r - s + 1 := by refine ⟨k - r - s + 1, by omega⟩
-  have hzdiv : 2 ∣ p - q + r - s + 1 := by refine ⟨k - q - s + 1, by omega⟩
-  have hwdiv : 2 ∣ p - q - r + s + 1 := by refine ⟨k - q - r + 1, by omega⟩
-  have hx : 2 * ((p + q + r + s - 1) / 2) = p + q + r + s - 1 :=
-    Int.mul_ediv_cancel' hxdiv
-  have hy : 2 * ((p + q - r - s + 1) / 2) = p + q - r - s + 1 :=
-    Int.mul_ediv_cancel' hydiv
-  have hz : 2 * ((p - q + r - s + 1) / 2) = p - q + r - s + 1 :=
-    Int.mul_ediv_cancel' hzdiv
-  have hw : 2 * ((p - q - r + s + 1) / 2) = p - q - r + s + 1 :=
-    Int.mul_ediv_cancel' hwdiv
-  apply ZQuad.ext <;> dsimp
-  · have hdiv :
-        2 ∣ (p + q + r + s - 1) / 2 + (p + q - r - s + 1) / 2 +
-              (p - q + r - s + 1) / 2 +
-            (p - q - r + s + 1) / 2 - 1 := by
-      refine ⟨p, by omega⟩
-    have hhalf := Int.mul_ediv_cancel' hdiv
-    omega
-  · have hdiv :
-        2 ∣ (p + q + r + s - 1) / 2 + (p + q - r - s + 1) / 2 -
-              (p - q + r - s + 1) / 2 -
-            (p - q - r + s + 1) / 2 + 1 := by
-      refine ⟨q, by omega⟩
-    have hhalf := Int.mul_ediv_cancel' hdiv
-    omega
-  · have hdiv :
-        2 ∣ (p + q + r + s - 1) / 2 - (p + q - r - s + 1) / 2 +
-              (p - q + r - s + 1) / 2 -
-            (p - q - r + s + 1) / 2 + 1 := by
-      refine ⟨r, by omega⟩
-    have hhalf := Int.mul_ediv_cancel' hdiv
-    omega
-  · have hdiv :
-        2 ∣ (p + q + r + s - 1) / 2 - (p + q - r - s + 1) / 2 -
-              (p - q + r - s + 1) / 2 +
-            (p - q - r + s + 1) / 2 + 1 := by
-      refine ⟨s, by omega⟩
-    have hhalf := Int.mul_ediv_cancel' hdiv
-    omega
-
-set_option maxHeartbeats 2000000 in
-private theorem riemannRhs₁OddRhs₂_even (u : ZQuad) (h : ¬ 2 ∣ u.sum) :
-    2 ∣ (riemannRhs₁OddRhs₂ u).sum := by
-  rcases u with ⟨p, q, r, s⟩
-  have hodd : Odd (p + q + r + s) := odd_of_not_two_dvd h
-  rcases hodd with ⟨k, hk⟩
-  change p + q + r + s = 2 * k + 1 at hk
-  unfold riemannRhs₁OddRhs₂ ZQuad.sum
-  dsimp
-  have hxdiv : 2 ∣ p + q + r + s - 1 := by refine ⟨k, by omega⟩
-  have hydiv : 2 ∣ p + q - r - s + 1 := by refine ⟨k - r - s + 1, by omega⟩
-  have hzdiv : 2 ∣ p - q + r - s + 1 := by refine ⟨k - q - s + 1, by omega⟩
-  have hwdiv : 2 ∣ -p + q + r - s + 1 := by refine ⟨k - p - s + 1, by omega⟩
-  have hx : 2 * ((p + q + r + s - 1) / 2) = p + q + r + s - 1 :=
-    Int.mul_ediv_cancel' hxdiv
-  have hy : 2 * ((p + q - r - s + 1) / 2) = p + q - r - s + 1 :=
-    Int.mul_ediv_cancel' hydiv
-  have hz : 2 * ((p - q + r - s + 1) / 2) = p - q + r - s + 1 :=
-    Int.mul_ediv_cancel' hzdiv
-  have hw : 2 * ((-p + q + r - s + 1) / 2) = -p + q + r - s + 1 :=
-    Int.mul_ediv_cancel' hwdiv
-  refine ⟨k - s + 1, ?_⟩
-  omega
-
-set_option maxHeartbeats 2000000 in
-private theorem riemannRhs₂EvenRhs₁_odd (u : ZQuad) (h : 2 ∣ u.sum) :
-    ¬ 2 ∣ (riemannRhs₂EvenRhs₁ u).sum := by
-  rcases u with ⟨x, y, z, w⟩
-  rcases h with ⟨k, hk⟩
-  change x + y + z + w = 2 * k at hk
-  unfold riemannRhs₂EvenRhs₁ ZQuad.sum
-  dsimp
-  have hpdiv : 2 ∣ x + y + z - w := by refine ⟨k - w, by omega⟩
-  have hqdiv : 2 ∣ x + y - z + w := by refine ⟨k - z, by omega⟩
-  have hrdiv : 2 ∣ x - y + z + w := by refine ⟨k - y, by omega⟩
-  have hsdiv : 2 ∣ x - y - z - w := by refine ⟨x - k, by omega⟩
-  have hp : 2 * ((x + y + z - w) / 2) = x + y + z - w :=
-    Int.mul_ediv_cancel' hpdiv
-  have hq : 2 * ((x + y - z + w) / 2) = x + y - z + w :=
-    Int.mul_ediv_cancel' hqdiv
-  have hr : 2 * ((x - y + z + w) / 2) = x - y + z + w :=
-    Int.mul_ediv_cancel' hrdiv
-  have hs : 2 * ((x - y - z - w) / 2) = x - y - z - w :=
-    Int.mul_ediv_cancel' hsdiv
-  apply not_two_dvd_of_odd
-  refine ⟨x, ?_⟩
-  omega
-
-set_option maxHeartbeats 2000000 in
-private theorem riemannRhs₁OddRhs₂_left_inverse (u : ZQuad) (h : ¬ 2 ∣ u.sum) :
-    riemannRhs₂EvenRhs₁ (riemannRhs₁OddRhs₂ u) = u := by
-  rcases u with ⟨p, q, r, s⟩
-  have hodd : Odd (p + q + r + s) := odd_of_not_two_dvd h
-  rcases hodd with ⟨k, hk⟩
-  change p + q + r + s = 2 * k + 1 at hk
-  unfold riemannRhs₁OddRhs₂ riemannRhs₂EvenRhs₁
-  dsimp
-  have hxdiv : 2 ∣ p + q + r + s - 1 := by refine ⟨k, by omega⟩
-  have hydiv : 2 ∣ p + q - r - s + 1 := by refine ⟨k - r - s + 1, by omega⟩
-  have hzdiv : 2 ∣ p - q + r - s + 1 := by refine ⟨k - q - s + 1, by omega⟩
-  have hwdiv : 2 ∣ -p + q + r - s + 1 := by refine ⟨k - p - s + 1, by omega⟩
-  have hx : 2 * ((p + q + r + s - 1) / 2) = p + q + r + s - 1 :=
-    Int.mul_ediv_cancel' hxdiv
-  have hy : 2 * ((p + q - r - s + 1) / 2) = p + q - r - s + 1 :=
-    Int.mul_ediv_cancel' hydiv
-  have hz : 2 * ((p - q + r - s + 1) / 2) = p - q + r - s + 1 :=
-    Int.mul_ediv_cancel' hzdiv
-  have hw : 2 * ((-p + q + r - s + 1) / 2) = -p + q + r - s + 1 :=
-    Int.mul_ediv_cancel' hwdiv
-  apply ZQuad.ext <;> dsimp
-  · have hdiv :
-        2 ∣ (p + q + r + s - 1) / 2 + (p + q - r - s + 1) / 2 +
-            (p - q + r - s + 1) / 2 - (-p + q + r - s + 1) / 2 := by
-      refine ⟨p, by omega⟩
-    have hhalf := Int.mul_ediv_cancel' hdiv
-    omega
-  · have hdiv :
-        2 ∣ (p + q + r + s - 1) / 2 + (p + q - r - s + 1) / 2 -
-            (p - q + r - s + 1) / 2 + (-p + q + r - s + 1) / 2 := by
-      refine ⟨q, by omega⟩
-    have hhalf := Int.mul_ediv_cancel' hdiv
-    omega
-  · have hdiv :
-        2 ∣ (p + q + r + s - 1) / 2 - (p + q - r - s + 1) / 2 +
-            (p - q + r - s + 1) / 2 + (-p + q + r - s + 1) / 2 := by
-      refine ⟨r, by omega⟩
-    have hhalf := Int.mul_ediv_cancel' hdiv
-    omega
-  · have hdiv :
-        2 ∣ (p + q + r + s - 1) / 2 - (p + q - r - s + 1) / 2 -
-            (p - q + r - s + 1) / 2 - (-p + q + r - s + 1) / 2 := by
-      refine ⟨s - 1, by omega⟩
-    have hhalf := Int.mul_ediv_cancel' hdiv
-    omega
-
-set_option maxHeartbeats 2000000 in
-private theorem riemannRhs₂EvenRhs₁_right_inverse (u : ZQuad) (h : 2 ∣ u.sum) :
-    riemannRhs₁OddRhs₂ (riemannRhs₂EvenRhs₁ u) = u := by
-  rcases u with ⟨x, y, z, w⟩
-  rcases h with ⟨k, hk⟩
-  change x + y + z + w = 2 * k at hk
-  unfold riemannRhs₂EvenRhs₁ riemannRhs₁OddRhs₂
-  dsimp
-  have hpdiv : 2 ∣ x + y + z - w := by refine ⟨k - w, by omega⟩
-  have hqdiv : 2 ∣ x + y - z + w := by refine ⟨k - z, by omega⟩
-  have hrdiv : 2 ∣ x - y + z + w := by refine ⟨k - y, by omega⟩
-  have hsdiv : 2 ∣ x - y - z - w := by refine ⟨x - k, by omega⟩
-  have hp : 2 * ((x + y + z - w) / 2) = x + y + z - w :=
-    Int.mul_ediv_cancel' hpdiv
-  have hq : 2 * ((x + y - z + w) / 2) = x + y - z + w :=
-    Int.mul_ediv_cancel' hqdiv
-  have hr : 2 * ((x - y + z + w) / 2) = x - y + z + w :=
-    Int.mul_ediv_cancel' hrdiv
-  have hs : 2 * ((x - y - z - w) / 2) = x - y - z - w :=
-    Int.mul_ediv_cancel' hsdiv
-  apply ZQuad.ext <;> dsimp
-  · have hdiv :
-        2 ∣ (x + y + z - w) / 2 + (x + y - z + w) / 2 +
-              (x - y + z + w) / 2 +
-            ((x - y - z - w) / 2 + 1) - 1 := by
-      refine ⟨x, by omega⟩
-    have hhalf := Int.mul_ediv_cancel' hdiv
-    omega
-  · have hdiv :
-        2 ∣ (x + y + z - w) / 2 + (x + y - z + w) / 2 -
-              (x - y + z + w) / 2 -
-            ((x - y - z - w) / 2 + 1) + 1 := by
-      refine ⟨y, by omega⟩
-    have hhalf := Int.mul_ediv_cancel' hdiv
-    omega
-  · have hdiv :
-        2 ∣ (x + y + z - w) / 2 - (x + y - z + w) / 2 +
-              (x - y + z + w) / 2 -
-            ((x - y - z - w) / 2 + 1) + 1 := by
-      refine ⟨z, by omega⟩
-    have hhalf := Int.mul_ediv_cancel' hdiv
-    omega
-  · have hdiv :
-        2 ∣ -((x + y + z - w) / 2) + (x + y - z + w) / 2 +
-              (x - y + z + w) / 2 -
-            ((x - y - z - w) / 2 + 1) + 1 := by
-      refine ⟨w, by omega⟩
-    have hhalf := Int.mul_ediv_cancel' hdiv
-    omega
-set_option maxHeartbeats 2000000 in
 private theorem riemann_evenLR_expTwice_of_halves
     (M A B C D p q r s p' q' r' s' : ℤ)
     (hp : 2 * p' = p + q + r - s)
@@ -4779,84 +3956,6 @@ private theorem riemann_evenLR_expTwice_of_halves
   have hrQ : (r' : ℚ) = ((r + s + p - q : ℤ) : ℚ) / 2 := by
     norm_num [← hr]
   have hsQ : (s' : ℚ) = ((r + s - p + q : ℤ) : ℚ) / 2 := by
-    norm_num [← hs]
-  simp only [Int.cast_add]
-  unfold jExpTwice
-  norm_num [hpQ, hqQ, hrQ, hsQ]
-  ring
-
-set_option maxHeartbeats 2000000 in
-private theorem riemann_oddLR₂_expTwice_of_halves
-    (M A B C D p q r s x y z w : ℤ)
-    (hx : 2 * x = p + q + r + s - 1)
-    (hy : 2 * y = p + q - r - s + 1)
-    (hz : 2 * z = p - q + r - s + 1)
-    (hw : 2 * w = p - q - r + s + 1) :
-    jExpTwice (A + C) M p + jExpTwice (A - C) M q +
-        jExpTwice (B + D) M r + jExpTwice (B - D) M s =
-      2 * (B - C) +
-        (jExpTwice (A + B) M x + jExpTwice (A - B) M y +
-          jExpTwice (C + D) M z + jExpTwice (C - D) M w) := by
-  apply Int.cast_injective (α := ℚ)
-  have hxQ : (x : ℚ) = ((p + q + r + s - 1 : ℤ) : ℚ) / 2 := by
-    norm_num [← hx]
-  have hyQ : (y : ℚ) = ((p + q - r - s + 1 : ℤ) : ℚ) / 2 := by
-    norm_num [← hy]
-  have hzQ : (z : ℚ) = ((p - q + r - s + 1 : ℤ) : ℚ) / 2 := by
-    norm_num [← hz]
-  have hwQ : (w : ℚ) = ((p - q - r + s + 1 : ℤ) : ℚ) / 2 := by
-    norm_num [← hw]
-  simp only [Int.cast_add]
-  unfold jExpTwice
-  norm_num [hxQ, hyQ, hzQ, hwQ]
-  ring
-
-set_option maxHeartbeats 2000000 in
-private theorem riemann_rhs₁Odd_rhs₂_expTwice_of_halves
-    (M A B C D p q r s x y z w : ℤ)
-    (hx : 2 * x = p + q + r + s - 1)
-    (hy : 2 * y = p + q - r - s + 1)
-    (hz : 2 * z = p - q + r - s + 1)
-    (hw : 2 * w = -p + q + r - s + 1) :
-    jExpTwice (A + D) M p + jExpTwice (A - D) M q +
-        jExpTwice (B + C) M r + jExpTwice (B - C) M s =
-      2 * (B - C) +
-        (jExpTwice (A + B) M x + jExpTwice (A - B) M y +
-          jExpTwice (C + D) M z + jExpTwice (C - D) M w) := by
-  apply Int.cast_injective (α := ℚ)
-  have hxQ : (x : ℚ) = ((p + q + r + s - 1 : ℤ) : ℚ) / 2 := by
-    norm_num [← hx]
-  have hyQ : (y : ℚ) = ((p + q - r - s + 1 : ℤ) : ℚ) / 2 := by
-    norm_num [← hy]
-  have hzQ : (z : ℚ) = ((p - q + r - s + 1 : ℤ) : ℚ) / 2 := by
-    norm_num [← hz]
-  have hwQ : (w : ℚ) = ((-p + q + r - s + 1 : ℤ) : ℚ) / 2 := by
-    norm_num [← hw]
-  simp only [Int.cast_add]
-  unfold jExpTwice
-  norm_num [hxQ, hyQ, hzQ, hwQ]
-  ring
-
-set_option maxHeartbeats 2000000 in
-private theorem riemann_rhs₂Even_rhs₁_expTwice_of_halves
-    (M A B C D x y z w p q r s : ℤ)
-    (hp : 2 * p = x + y + z - w)
-    (hq : 2 * q = x + y - z + w)
-    (hr : 2 * r = x - y + z + w)
-    (hs : 2 * s = x - y - z - w + 2) :
-    2 * (B - C) +
-        (jExpTwice (A + B) M x + jExpTwice (A - B) M y +
-          jExpTwice (C + D) M z + jExpTwice (C - D) M w) =
-      jExpTwice (A + D) M p + jExpTwice (A - D) M q +
-        jExpTwice (B + C) M r + jExpTwice (B - C) M s := by
-  apply Int.cast_injective (α := ℚ)
-  have hpQ : (p : ℚ) = ((x + y + z - w : ℤ) : ℚ) / 2 := by
-    norm_num [← hp]
-  have hqQ : (q : ℚ) = ((x + y - z + w : ℤ) : ℚ) / 2 := by
-    norm_num [← hq]
-  have hrQ : (r : ℚ) = ((x - y + z + w : ℤ) : ℚ) / 2 := by
-    norm_num [← hr]
-  have hsQ : (s : ℚ) = ((x - y - z - w + 2 : ℤ) : ℚ) / 2 := by
     norm_num [← hs]
   simp only [Int.cast_add]
   unfold jExpTwice
@@ -4900,141 +3999,6 @@ private theorem riemannEvenLR_sign (u : ZQuad) (h : 2 ∣ u.sum) :
   have hsum := riemannEvenLR_sum_eq u h
   apply negOnePowIntQ_eq_of_even_sub
   refine ⟨0, ?_⟩
-  omega
-
-set_option maxHeartbeats 2000000 in
-private theorem riemannOddLR₂_exp (M A B C D : ℤ) (u : ZQuad) (h : ¬ 2 ∣ u.sum) :
-    jQuadExp (A + C) (A - C) (B + D) (B - D) M u =
-      (B - C) + jQuadExp (A + B) (A - B) (C + D) (C - D) M (riemannOddLR₂ u) := by
-  rcases u with ⟨p, q, r, s⟩
-  have hodd : Odd (p + q + r + s) := odd_of_not_two_dvd h
-  rcases hodd with ⟨k, hk⟩
-  change p + q + r + s = 2 * k + 1 at hk
-  unfold riemannOddLR₂
-  dsimp
-  have hxdiv : 2 ∣ p + q + r + s - 1 := by refine ⟨k, by omega⟩
-  have hydiv : 2 ∣ p + q - r - s + 1 := by refine ⟨k - r - s + 1, by omega⟩
-  have hzdiv : 2 ∣ p - q + r - s + 1 := by refine ⟨k - q - s + 1, by omega⟩
-  have hwdiv : 2 ∣ p - q - r + s + 1 := by refine ⟨k - q - r + 1, by omega⟩
-  have hx : 2 * ((p + q + r + s - 1) / 2) = p + q + r + s - 1 :=
-    Int.mul_ediv_cancel' hxdiv
-  have hy : 2 * ((p + q - r - s + 1) / 2) = p + q - r - s + 1 :=
-    Int.mul_ediv_cancel' hydiv
-  have hz : 2 * ((p - q + r - s + 1) / 2) = p - q + r - s + 1 :=
-    Int.mul_ediv_cancel' hzdiv
-  have hw : 2 * ((p - q - r + s + 1) / 2) = p - q - r + s + 1 :=
-    Int.mul_ediv_cancel' hwdiv
-  have htw := riemann_oddLR₂_expTwice_of_halves M A B C D p q r s
-    ((p + q + r + s - 1) / 2) ((p + q - r - s + 1) / 2)
-    ((p - q + r - s + 1) / 2) ((p - q - r + s + 1) / 2) hx hy hz hw
-  have hL := two_mul_jQuadExp (A + C) (A - C) (B + D) (B - D) M ⟨p, q, r, s⟩
-  have hR := two_mul_jQuadExp (A + B) (A - B) (C + D) (C - D) M
-    ⟨(p + q + r + s - 1) / 2, (p + q - r - s + 1) / 2,
-      (p - q + r - s + 1) / 2, (p - q - r + s + 1) / 2⟩
-  unfold jQuadExpTwice at hL hR
-  nlinarith
-
-set_option maxHeartbeats 2000000 in
-private theorem riemannOddLR₂_sign (u : ZQuad) (h : ¬ 2 ∣ u.sum) :
-    negOnePowIntQ (riemannOddLR₂ u).sum = negOnePowIntQ u.sum := by
-  rcases u with ⟨p, q, r, s⟩
-  change ¬ 2 ∣ p + q + r + s at h
-  have hodd : Odd (p + q + r + s) := odd_of_not_two_dvd h
-  have hout : Odd (riemannOddLR₂ ⟨p, q, r, s⟩).sum :=
-    odd_of_not_two_dvd (riemannOddLR₂_odd ⟨p, q, r, s⟩ h)
-  change negOnePowIntQ (riemannOddLR₂ ⟨p, q, r, s⟩).sum =
-    negOnePowIntQ (p + q + r + s)
-  rw [negOnePowIntQ_of_odd hout, negOnePowIntQ_of_odd hodd]
-
-set_option maxHeartbeats 2000000 in
-private theorem riemannRhs₁OddRhs₂_exp (M A B C D : ℤ) (u : ZQuad)
-    (h : ¬ 2 ∣ u.sum) :
-    jQuadExp (A + D) (A - D) (B + C) (B - C) M u =
-      (B - C) + jQuadExp (A + B) (A - B) (C + D) (C - D) M
-        (riemannRhs₁OddRhs₂ u) := by
-  rcases u with ⟨p, q, r, s⟩
-  have hodd : Odd (p + q + r + s) := odd_of_not_two_dvd h
-  rcases hodd with ⟨k, hk⟩
-  change p + q + r + s = 2 * k + 1 at hk
-  unfold riemannRhs₁OddRhs₂
-  dsimp
-  have hxdiv : 2 ∣ p + q + r + s - 1 := by refine ⟨k, by omega⟩
-  have hydiv : 2 ∣ p + q - r - s + 1 := by refine ⟨k - r - s + 1, by omega⟩
-  have hzdiv : 2 ∣ p - q + r - s + 1 := by refine ⟨k - q - s + 1, by omega⟩
-  have hwdiv : 2 ∣ -p + q + r - s + 1 := by refine ⟨k - p - s + 1, by omega⟩
-  have hx : 2 * ((p + q + r + s - 1) / 2) = p + q + r + s - 1 :=
-    Int.mul_ediv_cancel' hxdiv
-  have hy : 2 * ((p + q - r - s + 1) / 2) = p + q - r - s + 1 :=
-    Int.mul_ediv_cancel' hydiv
-  have hz : 2 * ((p - q + r - s + 1) / 2) = p - q + r - s + 1 :=
-    Int.mul_ediv_cancel' hzdiv
-  have hw : 2 * ((-p + q + r - s + 1) / 2) = -p + q + r - s + 1 :=
-    Int.mul_ediv_cancel' hwdiv
-  have htw := riemann_rhs₁Odd_rhs₂_expTwice_of_halves M A B C D p q r s
-    ((p + q + r + s - 1) / 2) ((p + q - r - s + 1) / 2)
-    ((p - q + r - s + 1) / 2) ((-p + q + r - s + 1) / 2) hx hy hz hw
-  have hL := two_mul_jQuadExp (A + D) (A - D) (B + C) (B - C) M ⟨p, q, r, s⟩
-  have hR := two_mul_jQuadExp (A + B) (A - B) (C + D) (C - D) M
-    ⟨(p + q + r + s - 1) / 2, (p + q - r - s + 1) / 2,
-      (p - q + r - s + 1) / 2, (-p + q + r - s + 1) / 2⟩
-  unfold jQuadExpTwice at hL hR
-  nlinarith
-
-set_option maxHeartbeats 2000000 in
-private theorem riemannRhs₁OddRhs₂_sign (u : ZQuad) (h : ¬ 2 ∣ u.sum) :
-    negOnePowIntQ (riemannRhs₁OddRhs₂ u).sum = -negOnePowIntQ u.sum := by
-  have hout := riemannRhs₁OddRhs₂_even u h
-  have hin : Odd u.sum := odd_of_not_two_dvd h
-  apply negOnePowIntQ_eq_neg_of_odd_sub
-  rcases hout with ⟨k, hk⟩
-  rcases hin with ⟨l, hl⟩
-  refine ⟨k - l - 1, ?_⟩
-  omega
-
-set_option maxHeartbeats 2000000 in
-private theorem riemannRhs₂EvenRhs₁_exp (M A B C D : ℤ) (u : ZQuad)
-    (h : 2 ∣ u.sum) :
-    (B - C) + jQuadExp (A + B) (A - B) (C + D) (C - D) M u =
-      jQuadExp (A + D) (A - D) (B + C) (B - C) M
-        (riemannRhs₂EvenRhs₁ u) := by
-  rcases u with ⟨x, y, z, w⟩
-  rcases h with ⟨k, hk⟩
-  change x + y + z + w = 2 * k at hk
-  unfold riemannRhs₂EvenRhs₁
-  dsimp
-  have hpdiv : 2 ∣ x + y + z - w := by refine ⟨k - w, by omega⟩
-  have hqdiv : 2 ∣ x + y - z + w := by refine ⟨k - z, by omega⟩
-  have hrdiv : 2 ∣ x - y + z + w := by refine ⟨k - y, by omega⟩
-  have hsdiv : 2 ∣ x - y - z - w := by refine ⟨x - k, by omega⟩
-  have hp : 2 * ((x + y + z - w) / 2) = x + y + z - w :=
-    Int.mul_ediv_cancel' hpdiv
-  have hq : 2 * ((x + y - z + w) / 2) = x + y - z + w :=
-    Int.mul_ediv_cancel' hqdiv
-  have hr : 2 * ((x - y + z + w) / 2) = x - y + z + w :=
-    Int.mul_ediv_cancel' hrdiv
-  have hs : 2 * (((x - y - z - w) / 2) + 1) = x - y - z - w + 2 := by
-    have hs0 : 2 * ((x - y - z - w) / 2) = x - y - z - w :=
-      Int.mul_ediv_cancel' hsdiv
-    omega
-  have htw := riemann_rhs₂Even_rhs₁_expTwice_of_halves M A B C D x y z w
-    ((x + y + z - w) / 2) ((x + y - z + w) / 2)
-    ((x - y + z + w) / 2) ((x - y - z - w) / 2 + 1) hp hq hr hs
-  have hL := two_mul_jQuadExp (A + B) (A - B) (C + D) (C - D) M ⟨x, y, z, w⟩
-  have hR := two_mul_jQuadExp (A + D) (A - D) (B + C) (B - C) M
-    ⟨(x + y + z - w) / 2, (x + y - z + w) / 2,
-      (x - y + z + w) / 2, (x - y - z - w) / 2 + 1⟩
-  unfold jQuadExpTwice at hL hR
-  nlinarith
-
-set_option maxHeartbeats 2000000 in
-private theorem riemannRhs₂EvenRhs₁_sign (u : ZQuad) (h : 2 ∣ u.sum) :
-    negOnePowIntQ (riemannRhs₂EvenRhs₁ u).sum = -negOnePowIntQ u.sum := by
-  have hout : Odd (riemannRhs₂EvenRhs₁ u).sum := odd_of_not_two_dvd
-    (riemannRhs₂EvenRhs₁_odd u h)
-  apply negOnePowIntQ_eq_neg_of_odd_sub
-  rcases hout with ⟨k, hk⟩
-  rcases h with ⟨l, hl⟩
-  refine ⟨k - l, ?_⟩
   omega
 
 set_option maxHeartbeats 2000000 in
