@@ -10052,3 +10052,4 @@ theorem OMA.solution : type_of% @Erdos814.erdos_814.variants.sauermann := by
     field_simp
   calc (S.card : ℝ) ≤ (1 - 1 / (10000 * (k : ℝ) ^ 3)) * (n : ℝ) := hcard
     _ = (1 - 1 / 10000 / (k : ℝ) ^ 3) * (n : ℝ) := by rw [heq]
+
