@@ -7,7 +7,6 @@ import Mathlib
 For a nonempty finite set A with |A+A| ≤ K|A|, the proof constructs a
 subspace of size at most |A| whose translates cover A. At most 2K¹²
 translates are required.
-
 The mathematical result is due to W. T. Gowers, Ben Green, Freddie
 Manners, and Terence Tao, “On a conjecture of Marton”, Annals of
 Mathematics 201 (2025), 515–549. https://doi.org/10.4007/annals.2025.201.2.5
