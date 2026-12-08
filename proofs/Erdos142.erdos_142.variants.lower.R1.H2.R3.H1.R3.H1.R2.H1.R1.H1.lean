@@ -17,7 +17,6 @@ import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Combinatorics.Additive.PluenneckeRuzsa
-
 /-
 Quantitative U³ inverse over the prime cyclic group, with the literal local
 quadratic, translation-averaged correlation, and Bohr stability requirements.
