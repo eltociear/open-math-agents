@@ -6971,4 +6971,3 @@ theorem OMA.disproof : ¬ (type_of% @Erdos21.erdos_21.variants.three_n) := by
   apply Erdos21Bridge.disproof
   exact ErdosLovasz.kahnDegreeCorollary_of_chromatic_index
     (Pseudorandom.chromatic_index_polynomial 4 (by decide) (1 / 2) (by norm_num) (by norm_num))
-
