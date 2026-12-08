@@ -11,7 +11,6 @@ section
 of bounded length, provided none of their subproducts hits the target. -/
 namespace OMA.CofactorEulerSeparation245212
 open Finset Nat
-
 def num (s : Finset ℕ) := ∏p∈s,p
 def den (s : Finset ℕ) := ∏p∈s,(p-1)
 def gap (A H : ℕ) (s : Finset ℕ) := ((A:ℤ)*num s-(H:ℤ)*den s).natAbs
