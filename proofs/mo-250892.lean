@@ -1,0 +1,14 @@
+import OMAStatements.S_mo_250892
+/-- Explicit 4x4 diagonal matrix computations. -/
+theorem OMA.solution : type_of% @OMA.S_mo_250892.main := by
+  refine ⟨?_, ?_, ?_, ?_, by norm_num⟩
+  · ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [OMA.S_mo_250892.Q, Matrix.mul_apply, Fin.sum_univ_four]
+  · ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [OMA.S_mo_250892.Q, OMA.S_mo_250892.A, Matrix.mul_apply, Fin.sum_univ_four]
+  · simp [OMA.S_mo_250892.Q, Matrix.trace, Fin.sum_univ_four]
+  · ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [OMA.S_mo_250892.D, OMA.S_mo_250892.A] <;> norm_num
