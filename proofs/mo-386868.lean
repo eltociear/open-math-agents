@@ -89,7 +89,7 @@ lemma no_refine (i0 i1 : ι) (h0 : IsPreconnected (U i0 : Set M))
 
 end abstract
 
-attribute [local instance] finrank_real_complex_fact'
+instance instFinrankRealComplexFact' : Fact (Module.finrank ℝ ℂ = 1 + 1) := finrank_real_complex_fact'
 
 abbrev S := Metric.sphere (0 : ℂ) 1
 
