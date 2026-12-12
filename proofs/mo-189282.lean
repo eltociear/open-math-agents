@@ -1,411 +1,340 @@
 import OMAStatements.S_mo_189282
 
 namespace OMA.P_mo_189282
+open OMA.S_mo_189282 MvPolynomial
 
-open MvPolynomial OMA.S_mo_189282
-
--- Coordinate projection as a continuous linear functional on R^3.
-private noncomputable def coordProj (i : Fin 3) : StrongDual ℝ (Fin 3 → ℝ) :=
-  ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 => ℝ) i
-
--- Basic properties of sqDist.
-private lemma sqDist_nonneg (x y : Fin 3 → ℝ) : 0 ≤ sqDist x y := by
-  unfold sqDist
-  exact Finset.sum_nonneg fun i _ => sq_nonneg _
-
-private lemma sqDist_eq_zero_iff (x y : Fin 3 → ℝ) : sqDist x y = 0 ↔ y = x := by
-  constructor
-  · intro h
-    unfold sqDist at h
-    have hterm : ∀ i ∈ (Finset.univ : Finset (Fin 3)), (y i - x i) ^ 2 = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg fun i _ => sq_nonneg _).mp h
-    funext i
-    have hi : (y i - x i) ^ 2 = 0 := hterm i (Finset.mem_univ i)
-    exact sub_eq_zero.mp (sq_eq_zero_iff.mp hi)
-  · rintro rfl
-    simp [sqDist]
-
-private lemma continuous_sqDist (x : Fin 3 → ℝ) : Continuous (sqDist x) := by
-  unfold sqDist
-  refine continuous_finsetSum _ fun i _ => ?_
-  exact ((continuous_apply i).sub continuous_const).pow 2
-
--- Part 1: Existence and positive distance of a global nearest point on a compact real algebraic set.
-private lemma part1_compact_nearest (f : MvPolynomial (Fin 3) ℝ)
-    (hne : (zeroSet f).Nonempty) (hcomp : IsCompact (zeroSet f))
+theorem p1 (f : MvPolynomial (Fin 3) ℝ) (hne : (zeroSet f).Nonempty) (hc : IsCompact (zeroSet f))
     (x : Fin 3 → ℝ) (hx : x ∉ zeroSet f) :
-    ∃ y₀ ∈ zeroSet f,
-      (∀ y ∈ zeroSet f, sqDist x y₀ ≤ sqDist x y) ∧ 0 < sqDist x y₀ := by
-  obtain ⟨y₀, hy₀, hmin⟩ := hcomp.exists_isMinOn hne (continuous_sqDist x).continuousOn
-  refine ⟨y₀, hy₀, fun y hy => hmin hy, ?_⟩
-  have hne_yx : y₀ ≠ x := fun h => hx (h ▸ hy₀)
-  have hne0 : sqDist x y₀ ≠ 0 := mt (sqDist_eq_zero_iff x y₀).mp hne_yx
-  exact lt_of_le_of_ne (sqDist_nonneg x y₀) (Ne.symm hne0)
+    ∃ y₀ ∈ zeroSet f, (∀ y ∈ zeroSet f, sqDist x y₀ ≤ sqDist x y) ∧ 0 < sqDist x y₀ := by
+  have hcont : Continuous (sqDist x) := by unfold sqDist; fun_prop
+  obtain ⟨y₀, hy₀, hmin⟩ := hc.exists_isMinOn hne hcont.continuousOn
+  refine ⟨y₀, hy₀, fun y hy => isMinOn_iff.mp hmin y hy, ?_⟩
+  have hne' : y₀ ≠ x := fun h => hx (h ▸ hy₀)
+  by_contra hnp
+  have h0 : sqDist x y₀ = 0 :=
+    le_antisymm (not_lt.mp hnp) (Finset.sum_nonneg fun i _ => sq_nonneg _)
+  simp only [sqDist] at h0
+  apply hne'
+  funext i
+  have h1 := (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => sq_nonneg (y₀ i - x i))).mp h0 i
+    (Finset.mem_univ i)
+  exact sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h1)
 
--- Strict Frechet derivatives of MvPolynomial.aeval and sqDist.
-private lemma hasStrictFDerivAt_aeval (f : MvPolynomial (Fin 3) ℝ) (y₀ : Fin 3 → ℝ) :
-    HasStrictFDerivAt (fun y : Fin 3 → ℝ => MvPolynomial.aeval y f)
-      (∑ i : Fin 3, (polyGrad f y₀ i) • coordProj i) y₀ := by
-  induction f using MvPolynomial.induction_on with
-  | C c =>
-    have hgrad : (∑ i : Fin 3, (polyGrad (C c) y₀ i) • coordProj i) = 0 := by
-      simp [polyGrad]
-    rw [hgrad]
-    simpa using hasStrictFDerivAt_const c y₀
-  | add p q ihp ihq =>
-    have hsum : (∑ i : Fin 3, (polyGrad (p + q) y₀ i) • coordProj i) =
-      (∑ i : Fin 3, (polyGrad p y₀ i) • coordProj i) +
-      (∑ i : Fin 3, (polyGrad q y₀ i) • coordProj i) := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      simp [polyGrad, map_add, add_smul]
-    rw [hsum]
-    have hfn : (fun y : Fin 3 → ℝ => MvPolynomial.aeval y (p + q)) =
-        fun y => MvPolynomial.aeval y p + MvPolynomial.aeval y q := by
-      funext y; exact map_add _ _ _
-    rw [hfn]
-    exact ihp.fun_add ihq
-  | mul_X p j ihp =>
-    have hX : HasStrictFDerivAt (fun y : Fin 3 → ℝ => y j) (coordProj j) y₀ :=
-      (coordProj j).hasStrictFDerivAt
-    have hmul := ihp.fun_mul hX
-    have heq : (∑ i : Fin 3, (polyGrad (p * X j) y₀ i) • coordProj i) =
-      (MvPolynomial.aeval y₀ p) • coordProj j +
-      (y₀ j) • (∑ i : Fin 3, (polyGrad p y₀ i) • coordProj i) := by
-      ext v
-      simp only [coordProj, FunLike.coe_sum, FunLike.coe_smul,
-        add_apply, ContinuousLinearMap.proj_apply, Finset.sum_apply, Pi.smul_apply,
-        smul_eq_mul, polyGrad, Derivation.leibniz, MvPolynomial.pderiv_X,
-        map_add, map_mul, MvPolynomial.aeval_X]
-      fin_cases j <;> simp [Fin.sum_univ_three] <;> ring
-    rw [heq]
-    have hfn : (fun y : Fin 3 → ℝ => MvPolynomial.aeval y (p * X j)) =
-        fun y => MvPolynomial.aeval y p * y j := by
-      funext y; simp [map_mul]
-    rw [hfn]
-    exact hmul
+theorem hasStrict_aeval (p : MvPolynomial (Fin 3) ℝ) (y : Fin 3 → ℝ) :
+    HasStrictFDerivAt (fun z : Fin 3 → ℝ => MvPolynomial.aeval z p)
+      (∑ i, (MvPolynomial.aeval y (MvPolynomial.pderiv i p)) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 => ℝ) i) y := by
+  induction p using MvPolynomial.induction_on with
+  | C a => simpa using hasStrictFDerivAt_const a y
+  | add p q hp hq =>
+    have h3 := hp.add hq
+    have hfun : (fun z : Fin 3 → ℝ => MvPolynomial.aeval z (p + q)) =
+        fun z => MvPolynomial.aeval z p + MvPolynomial.aeval z q := by funext z; simp
+    rw [hfun]
+    refine h3.congr_fderiv ?_
+    ext v
+    simp [add_mul, Finset.sum_add_distrib]
+  | mul_X p n hp =>
+    have h3 := hp.mul (hasStrictFDerivAt_apply n y)
+    have hfun : (fun z : Fin 3 → ℝ => MvPolynomial.aeval z (p * X n)) =
+        fun z => MvPolynomial.aeval z p * z n := by funext z; simp
+    rw [hfun]
+    refine h3.congr_fderiv ?_
+    ext v
+    simp only [Derivation.leibniz, Fin.sum_univ_three]
+    fin_cases n <;> simp <;> ring
 
-private lemma hasStrictFDerivAt_sqDist (x y₀ : Fin 3 → ℝ) :
+theorem hasStrict_sq (x y : Fin 3 → ℝ) :
     HasStrictFDerivAt (sqDist x)
-      (∑ i : Fin 3, (2 * (y₀ i - x i)) • coordProj i) y₀ := by
-  have hterm : ∀ i : Fin 3,
-      HasStrictFDerivAt (fun y : Fin 3 → ℝ => (y i - x i) ^ 2)
-        ((2 * (y₀ i - x i)) • coordProj i) y₀ := by
-    intro i
-    have hsub : HasStrictFDerivAt (fun y : Fin 3 → ℝ => y i - x i) (coordProj i) y₀ := by
-      have h := (coordProj i).hasStrictFDerivAt.fun_sub (hasStrictFDerivAt_const (x i) y₀)
-      rwa [sub_zero] at h
-    have hmul := hsub.fun_mul hsub
-    have hfn : (fun y : Fin 3 → ℝ => (y i - x i) ^ 2) =
-        fun y => (y i - x i) * (y i - x i) := by
-      funext y; ring
-    have hder : (2 * (y₀ i - x i)) • coordProj i =
-        (y₀ i - x i) • coordProj i + (y₀ i - x i) • coordProj i := by
-      ext v
-      simp only [add_apply, smul_apply, smul_eq_mul]
-      ring
-    rw [hfn, hder]
-    exact hmul
-  unfold sqDist
-  exact HasStrictFDerivAt.fun_sum fun i _ => hterm i
+      (∑ i, (2 * (y i - x i)) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 => ℝ) i) y := by
+  have h : ∀ i ∈ (Finset.univ : Finset (Fin 3)),
+      HasStrictFDerivAt (fun z : Fin 3 → ℝ => (z i - x i) ^ 2)
+        ((2 * (y i - x i)) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 => ℝ) i) y := by
+    intro i _
+    have h2 := ((hasStrictFDerivAt_apply (𝕜 := ℝ) i y).sub_const (x i)).pow 2
+    refine h2.congr_fderiv ?_
+    ext v
+    simp
+  have h3 := HasStrictFDerivAt.sum h
+  have hfun : sqDist x = fun z => ∑ i, (z i - x i) ^ 2 := by funext z; simp [sqDist]
+  rw [hfun]
+  exact h3
 
--- Part 2: First-order algebraic Lagrange multiplier equation at smooth local minimizers.
-private lemma part2_lagrange_ed (f : MvPolynomial (Fin 3) ℝ) (x y₀ : Fin 3 → ℝ)
-    (hy₀ : y₀ ∈ zeroSet f) (hmin : IsLocalMinOn (sqDist x) (zeroSet f) y₀)
-    (hsmooth : polyGrad f y₀ ≠ 0) :
+theorem p2 (f : MvPolynomial (Fin 3) ℝ) (x y₀ : Fin 3 → ℝ) (hy : y₀ ∈ zeroSet f)
+    (hmin : IsLocalMinOn (sqDist x) (zeroSet f) y₀) (hg : polyGrad f y₀ ≠ 0) :
     ∃ lam : ℝ, ∀ i : Fin 3, y₀ i - x i = lam * polyGrad f y₀ i := by
-  have hset : {y : Fin 3 → ℝ | MvPolynomial.aeval y f = MvPolynomial.aeval y₀ f} = zeroSet f := by
-    ext y
-    have hy0 : MvPolynomial.aeval y₀ f = 0 := hy₀
-    simp [zeroSet, hy0]
-  have hextr : IsLocalExtrOn (sqDist x)
-      {y : Fin 3 → ℝ | MvPolynomial.aeval y f = MvPolynomial.aeval y₀ f} y₀ := by
-    rw [hset]
-    exact Or.inl hmin
-  obtain ⟨a, b, hab, hcomb⟩ := hextr.exists_multipliers_of_hasStrictFDerivAt_1d
-    (hasStrictFDerivAt_aeval f y₀) (hasStrictFDerivAt_sqDist x y₀)
-  have hcoord : ∀ i : Fin 3, a * polyGrad f y₀ i + b * (2 * (y₀ i - x i)) = 0 := by
+  have hy0 : MvPolynomial.aeval y₀ f = 0 := hy
+  have hset : zeroSet f = {z | MvPolynomial.aeval z f = MvPolynomial.aeval y₀ f} := by
+    ext z
+    show MvPolynomial.aeval z f = 0 ↔ MvPolynomial.aeval z f = MvPolynomial.aeval y₀ f
+    rw [hy0]
+  rw [hset] at hmin
+  obtain ⟨a, b, hab, h⟩ := IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt_1d
+    (Or.inl hmin) (hasStrict_aeval f y₀) (hasStrict_sq x y₀)
+  have key : ∀ i, a * polyGrad f y₀ i + b * (2 * (y₀ i - x i)) = 0 := by
     intro i
-    have h := congr_arg (fun L : StrongDual ℝ (Fin 3 → ℝ) => L (Pi.single i (1 : ℝ))) hcomb
-    simp only [coordProj, add_apply, smul_apply, sum_apply,
-      ContinuousLinearMap.proj_apply, zero_apply, smul_eq_mul] at h
-    fin_cases i
-    · simp [Fin.sum_univ_three] at h; dsimp; linarith
-    · simp [Fin.sum_univ_three] at h; dsimp; linarith
-    · simp [Fin.sum_univ_three] at h; dsimp; linarith
+    have h1 := DFunLike.congr_fun h (Pi.single i 1)
+    simpa [polyGrad, Pi.single_apply] using h1
   have hb : b ≠ 0 := by
-    intro hb0
+    intro hb
     have ha : a ≠ 0 := by
-      intro ha0
-      exact hab (Prod.ext ha0 hb0)
-    apply hsmooth
+      rintro rfl
+      exact hab (by simp [hb])
+    apply hg
     funext i
-    have hi := hcoord i
-    rw [hb0, zero_mul, add_zero] at hi
-    exact (mul_eq_zero.mp hi).resolve_left ha
+    have h1 := key i
+    rw [hb] at h1
+    simp only [zero_mul, add_zero] at h1
+    exact (mul_eq_zero.mp h1).resolve_left ha
   refine ⟨-a / (2 * b), fun i => ?_⟩
-  have hi := hcoord i
-  have h2b : 2 * b ≠ 0 := mul_ne_zero two_ne_zero hb
-  field_simp [h2b]
+  have h1 := key i
+  field_simp
   linarith
 
--- Part 3: Unit sphere S^2 exact ED critical locus (EDdegree = 2) and focal locus at x = 0.
-private lemma aeval_spherePoly (y : Fin 3 → ℝ) :
-    MvPolynomial.aeval y spherePoly = sqDist 0 y - 1 := by
-  simp only [spherePoly, sqDist, Fin.sum_univ_three, map_sub, map_add, map_pow,
-    map_one, MvPolynomial.aeval_X, Pi.zero_apply, sub_zero]
+theorem mem_sphere (y : Fin 3 → ℝ) :
+    y ∈ zeroSet spherePoly ↔ y 0 ^ 2 + y 1 ^ 2 + y 2 ^ 2 = 1 := by
+  simp [zeroSet, spherePoly, sub_eq_zero]
 
-private lemma mem_zeroSet_spherePoly (y : Fin 3 → ℝ) :
-    y ∈ zeroSet spherePoly ↔ sqDist 0 y = 1 := by
-  simp only [zeroSet, Set.mem_ofPred_eq, aeval_spherePoly, sub_eq_zero]
+theorem grad_sphere (y : Fin 3 → ℝ) (i : Fin 3) : polyGrad spherePoly y i = 2 * y i := by
+  fin_cases i <;> simp [polyGrad, spherePoly, Derivation.leibniz_pow]
 
-private lemma polyGrad_spherePoly (y : Fin 3 → ℝ) (i : Fin 3) :
-    polyGrad spherePoly y i = 2 * y i := by
-  fin_cases i <;>
-    simp [polyGrad, spherePoly, MvPolynomial.pderiv_X, Derivation.leibniz_pow]
+theorem sphere_compact : IsCompact (zeroSet spherePoly) := by
+  have hs : zeroSet spherePoly = {y : Fin 3 → ℝ | y 0 ^ 2 + y 1 ^ 2 + y 2 ^ 2 = 1} :=
+    Set.ext mem_sphere
+  rw [hs]
+  apply IsCompact.of_isClosed_subset (isCompact_univ_pi fun _ : Fin 3 => isCompact_Icc (a := (-1 : ℝ)) (b := 1))
+  · exact isClosed_eq (by fun_prop) continuous_const
+  · intro y hy i _
+    have hy' : y 0 ^ 2 + y 1 ^ 2 + y 2 ^ 2 = 1 := hy
+    have h0 := sq_nonneg (y 0)
+    have h1 := sq_nonneg (y 1)
+    have h2 := sq_nonneg (y 2)
+    have hcase : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
+    have hi : y i ^ 2 ≤ 1 := by rcases hcase with rfl | rfl | rfl <;> linarith
+    exact ⟨by nlinarith, by nlinarith⟩
 
-private lemma sphere_compact : IsCompact (zeroSet spherePoly) := by
-  have hclosed : IsClosed (zeroSet spherePoly) := by
-    have heq : zeroSet spherePoly = {y : Fin 3 → ℝ | sqDist 0 y = 1} := by
-      ext y; exact mem_zeroSet_spherePoly y
-    rw [heq]
-    exact isClosed_eq (continuous_sqDist 0) continuous_const
-  have hbox : IsCompact (Set.pi Set.univ fun _ : Fin 3 => Set.Icc (-1 : ℝ) 1) :=
-    isCompact_univ_pi fun _ => isCompact_Icc
-  refine hbox.of_isClosed_subset hclosed ?_
-  intro y hy i _
-  have h1 : sqDist 0 y = 1 := (mem_zeroSet_spherePoly y).mp hy
-  have hle : (y i) ^ 2 ≤ 1 := by
-    rw [← h1]
-    have hterm : (y i - 0) ^ 2 ≤ ∑ j : Fin 3, (y j - 0) ^ 2 :=
-      Finset.single_le_sum (fun j _ => sq_nonneg (y j - 0)) (Finset.mem_univ i)
-    simpa [sqDist] using hterm
-  exact ⟨by nlinarith, by nlinarith⟩
-
-private lemma sphere_nonempty : (zeroSet spherePoly).Nonempty := by
-  refine ⟨![1, 0, 0], ?_⟩
-  rw [mem_zeroSet_spherePoly]
-  simp [sqDist, Fin.sum_univ_three]
-
-private lemma part3_unit_sphere :
-    IsCompact (zeroSet spherePoly) ∧
-    (zeroSet spherePoly).Nonempty ∧
-    (∀ x : Fin 3 → ℝ, x ≠ 0 →
-      let r : ℝ := Real.sqrt (sqDist 0 x)
-      let yPos : Fin 3 → ℝ := fun i => x i / r
-      let yNeg : Fin 3 → ℝ := fun i => -x i / r
-      yPos ≠ yNeg ∧
-      {y ∈ zeroSet spherePoly |
-        ∃ lam : ℝ, ∀ i : Fin 3, y i - x i = lam * polyGrad spherePoly y i} = {yPos, yNeg} ∧
-      (∀ y ∈ zeroSet spherePoly, sqDist x yPos ≤ sqDist x y ∧ sqDist x y ≤ sqDist x yNeg) ∧
-      (∀ y ∈ zeroSet spherePoly, sqDist x y = sqDist x yPos → y = yPos)) ∧
-    (∀ y ∈ zeroSet spherePoly, sqDist 0 y = 1) := by
-  refine ⟨sphere_compact, sphere_nonempty, ?_, fun y hy => (mem_zeroSet_spherePoly y).mp hy⟩
-  intro x hx
-  set r : ℝ := Real.sqrt (sqDist 0 x)
-  set yPos : Fin 3 → ℝ := fun i => x i / r
-  set yNeg : Fin 3 → ℝ := fun i => -x i / r
-  have hxpos : 0 < sqDist 0 x :=
-    lt_of_le_of_ne (sqDist_nonneg 0 x) (Ne.symm (mt (sqDist_eq_zero_iff 0 x).mp hx))
-  have hrpos : 0 < r := Real.sqrt_pos.mpr hxpos
-  have hrne : r ≠ 0 := ne_of_gt hrpos
-  have hrsq : r ^ 2 = sqDist 0 x := Real.sq_sqrt (le_of_lt hxpos)
-  have hyPos_mem : yPos ∈ zeroSet spherePoly := by
-    rw [mem_zeroSet_spherePoly]
-    simp only [sqDist, yPos, Fin.sum_univ_three, Pi.zero_apply, sub_zero]
-    have hrsq' : r ^ 2 = x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 := by
-      simpa [sqDist, Fin.sum_univ_three] using hrsq
-    field_simp [hrne]
-    linarith
-  have hyNeg_mem : yNeg ∈ zeroSet spherePoly := by
-    rw [mem_zeroSet_spherePoly]
-    simp only [sqDist, yNeg, Fin.sum_univ_three, Pi.zero_apply, sub_zero]
-    have hrsq' : r ^ 2 = x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 := by
-      simpa [sqDist, Fin.sum_univ_three] using hrsq
-    field_simp [hrne]
-    linarith
-  have hne_pn : yPos ≠ yNeg := by
-    intro heq
-    apply hx
-    funext i
-    have hi := congr_fun heq i
-    simp only [yPos, yNeg] at hi
-    field_simp [hrne] at hi
-    simp only [Pi.zero_apply]
-    linarith
-  have hcrit : {y ∈ zeroSet spherePoly |
-      ∃ lam : ℝ, ∀ i : Fin 3, y i - x i = lam * polyGrad spherePoly y i} = {yPos, yNeg} := by
-    ext y
-    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+theorem sphere_core (x : Fin 3 → ℝ) (r : ℝ) (hr0 : 0 < r)
+    (hr : r ^ 2 = x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2) :
+    (fun i => x i / r) ≠ (fun i => -x i / r) ∧
+    {y ∈ zeroSet spherePoly |
+      ∃ lam : ℝ, ∀ i : Fin 3, y i - x i = lam * polyGrad spherePoly y i} =
+        {(fun i => x i / r), (fun i => -x i / r)} ∧
+    (∀ y ∈ zeroSet spherePoly, sqDist x (fun i => x i / r) ≤ sqDist x y ∧
+      sqDist x y ≤ sqDist x (fun i => -x i / r)) ∧
+    (∀ y ∈ zeroSet spherePoly, sqDist x y = sqDist x (fun i => x i / r) → y = (fun i => x i / r)) := by
+  have hrne : r ≠ 0 := hr0.ne'
+  have hPos : sqDist x (fun i => x i / r) = (1 - r) ^ 2 := by
+    simp only [sqDist, Fin.sum_univ_three]
+    calc (x 0 / r - x 0) ^ 2 + (x 1 / r - x 1) ^ 2 + (x 2 / r - x 2) ^ 2
+        = (1 - r) ^ 2 * (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2) / r ^ 2 := by field_simp
+      _ = (1 - r) ^ 2 := by rw [← hr]; field_simp
+  have hNeg : sqDist x (fun i => -x i / r) = (1 + r) ^ 2 := by
+    simp only [sqDist, Fin.sum_univ_three]
+    calc (-x 0 / r - x 0) ^ 2 + (-x 1 / r - x 1) ^ 2 + (-x 2 / r - x 2) ^ 2
+        = (1 + r) ^ 2 * (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2) / r ^ 2 := by field_simp; ring
+      _ = (1 + r) ^ 2 := by rw [← hr]; field_simp
+  have hGen : ∀ y : Fin 3 → ℝ, y 0 ^ 2 + y 1 ^ 2 + y 2 ^ 2 = 1 →
+      sqDist x y = 1 + r ^ 2 - 2 * (x 0 * y 0 + x 1 * y 1 + x 2 * y 2) := by
+    intro y hy
+    simp only [sqDist, Fin.sum_univ_three]
+    linear_combination hy - hr
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro h
+    have e : ∀ i, x i = 0 := by
+      intro i
+      have h1 : x i / r = -x i / r := congrFun h i
+      rw [div_eq_div_iff hrne hrne] at h1
+      have h2 : x i * r = 0 := by linarith
+      exact (mul_eq_zero.mp h2).resolve_right hrne
+    rw [e 0, e 1, e 2] at hr
+    have : r ^ 2 = 0 := by simpa using hr
+    exact hrne (pow_eq_zero_iff two_ne_zero |>.mp this)
+  · ext y
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, mem_sphere, grad_sphere]
     constructor
-    · rintro ⟨hy, lam, hlam⟩
-      have hy1 : sqDist 0 y = 1 := (mem_zeroSet_spherePoly y).mp hy
-      have hcoord : ∀ i : Fin 3, (1 - 2 * lam) * y i = x i := by
-        intro i
-        have hi := hlam i
-        rw [polyGrad_spherePoly] at hi
-        linarith
-      have hsq : (1 - 2 * lam) ^ 2 = r ^ 2 := by
-        have h1 : sqDist 0 x = (1 - 2 * lam) ^ 2 * sqDist 0 y := by
-          simp only [sqDist, Fin.sum_univ_three, Pi.zero_apply, sub_zero]
-          rw [← hcoord 0, ← hcoord 1, ← hcoord 2]
-          ring
-        rw [hy1, mul_one] at h1
-        linarith [hrsq]
-      rcases sq_eq_sq_iff_eq_or_eq_neg.mp hsq with hpos | hneg
+    · rintro ⟨hy, lam, hl⟩
+      have hx0 : x 0 = (1 - 2 * lam) * y 0 := by linarith [hl 0]
+      have hx1 : x 1 = (1 - 2 * lam) * y 1 := by linarith [hl 1]
+      have hx2 : x 2 = (1 - 2 * lam) * y 2 := by linarith [hl 2]
+      have hc : (1 - 2 * lam) ^ 2 = r ^ 2 := by
+        rw [hr, hx0, hx1, hx2]
+        linear_combination (-(1 - 2 * lam) ^ 2) * hy
+      rcases sq_eq_sq_iff_eq_or_eq_neg.mp hc with h | h
       · left
         funext i
-        have hi := hcoord i
-        rw [hpos] at hi
-        simp only [yPos]
-        exact (eq_div_iff hrne).mpr (by linarith)
+        rw [h] at hx0 hx1 hx2
+        fin_cases i
+        · simp only [Fin.zero_eta]; rw [hx0]; field_simp
+        · simp only [Fin.mk_one]; rw [hx1]; field_simp
+        · simp only [Fin.reduceFinMk]; rw [hx2]; field_simp
       · right
         funext i
-        have hi := hcoord i
-        rw [hneg] at hi
-        simp only [yNeg]
-        exact (eq_div_iff hrne).mpr (by linarith)
+        rw [h] at hx0 hx1 hx2
+        fin_cases i
+        · simp only [Fin.zero_eta]; rw [hx0]; field_simp
+        · simp only [Fin.mk_one]; rw [hx1]; field_simp
+        · simp only [Fin.reduceFinMk]; rw [hx2]; field_simp
     · rintro (rfl | rfl)
-      · refine ⟨hyPos_mem, (1 - r) / 2, fun i => ?_⟩
-        rw [polyGrad_spherePoly]
-        simp only [yPos]
-        field_simp [hrne]
-      · refine ⟨hyNeg_mem, (1 + r) / 2, fun i => ?_⟩
-        rw [polyGrad_spherePoly]
-        simp only [yNeg]
-        field_simp [hrne]
-        ring
-  have hdiff_pos : ∀ y ∈ zeroSet spherePoly,
-      sqDist x y - sqDist x yPos = r * sqDist yPos y := by
-    intro y hy
-    have hy1 : y 0 ^ 2 + y 1 ^ 2 + y 2 ^ 2 = 1 := by
-      simpa [sqDist, Fin.sum_univ_three] using (mem_zeroSet_spherePoly y).mp hy
-    have hx1 : x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 = r ^ 2 := by
-      simpa [sqDist, Fin.sum_univ_three] using hrsq.symm
-    simp only [sqDist, yPos, Fin.sum_univ_three]
-    field_simp [hrne]
-    linear_combination r ^ 2 * (1 - r) * hy1 + (r - 1) * hx1
-  have hdiff_neg : ∀ y ∈ zeroSet spherePoly,
-      sqDist x yNeg - sqDist x y = r * sqDist yNeg y := by
-    intro y hy
-    have hy1 : y 0 ^ 2 + y 1 ^ 2 + y 2 ^ 2 = 1 := by
-      simpa [sqDist, Fin.sum_univ_three] using (mem_zeroSet_spherePoly y).mp hy
-    have hx1 : x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 = r ^ 2 := by
-      simpa [sqDist, Fin.sum_univ_three] using hrsq.symm
-    simp only [sqDist, yNeg, Fin.sum_univ_three]
-    field_simp [hrne]
-    linear_combination -r ^ 2 * (1 + r) * hy1 + (1 + r) * hx1
-  refine ⟨hne_pn, hcrit, ?_, ?_⟩
+      · refine ⟨?_, (1 - r) / 2, fun i => ?_⟩
+        · have : (x 0 / r) ^ 2 + (x 1 / r) ^ 2 + (x 2 / r) ^ 2
+              = (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2) / r ^ 2 := by field_simp
+          rw [this, ← hr]; field_simp
+        · field_simp
+      · refine ⟨?_, (1 + r) / 2, fun i => ?_⟩
+        · have : (-x 0 / r) ^ 2 + (-x 1 / r) ^ 2 + (-x 2 / r) ^ 2
+              = (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2) / r ^ 2 := by field_simp
+          rw [this, ← hr]; field_simp
+        · field_simp; ring
   · intro y hy
-    have h1 := hdiff_pos y hy
-    have h2 := hdiff_neg y hy
-    have hnn1 : 0 ≤ r * sqDist yPos y := mul_nonneg (le_of_lt hrpos) (sqDist_nonneg yPos y)
-    have hnn2 : 0 ≤ r * sqDist yNeg y := mul_nonneg (le_of_lt hrpos) (sqDist_nonneg yNeg y)
-    exact ⟨by linarith, by linarith⟩
+    rw [mem_sphere] at hy
+    rw [hPos, hNeg, hGen y hy]
+    constructor
+    · nlinarith [sq_nonneg (x 0 - r * y 0), sq_nonneg (x 1 - r * y 1), sq_nonneg (x 2 - r * y 2)]
+    · nlinarith [sq_nonneg (x 0 + r * y 0), sq_nonneg (x 1 + r * y 1), sq_nonneg (x 2 + r * y 2)]
   · intro y hy heq
-    have h1 := hdiff_pos y hy
-    rw [heq, sub_self] at h1
-    have h0 : sqDist yPos y = 0 := (mul_eq_zero.mp h1.symm).resolve_left hrne
-    exact (sqDist_eq_zero_iff yPos y).mp h0
+    rw [mem_sphere] at hy
+    rw [hPos, hGen y hy] at heq
+    have hd : x 0 * y 0 + x 1 * y 1 + x 2 * y 2 = r := by linarith
+    have hE : (r * y 0 - x 0) ^ 2 + (r * y 1 - x 1) ^ 2 + (r * y 2 - x 2) ^ 2 = 0 := by
+      linear_combination r ^ 2 * hy - hr - 2 * r * hd
+    have h0 : (r * y 0 - x 0) ^ 2 = 0 := by
+      nlinarith [sq_nonneg (r * y 0 - x 0), sq_nonneg (r * y 1 - x 1), sq_nonneg (r * y 2 - x 2)]
+    have h1 : (r * y 1 - x 1) ^ 2 = 0 := by
+      nlinarith [sq_nonneg (r * y 0 - x 0), sq_nonneg (r * y 1 - x 1), sq_nonneg (r * y 2 - x 2)]
+    have h2 : (r * y 2 - x 2) ^ 2 = 0 := by
+      nlinarith [sq_nonneg (r * y 0 - x 0), sq_nonneg (r * y 1 - x 1), sq_nonneg (r * y 2 - x 2)]
+    have g0 := sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h0)
+    have g1 := sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h1)
+    have g2 := sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h2)
+    funext i
+    fin_cases i
+    · simp only [Fin.zero_eta]; rw [← g0]; field_simp
+    · simp only [Fin.mk_one]; rw [← g1]; field_simp
+    · simp only [Fin.reduceFinMk]; rw [← g2]; field_simp
 
--- Part 4: Triaxial ellipsoid reduction to degree-6 univariate secular polynomial.
-private lemma polyGrad_ellipsoidPoly (a y : Fin 3 → ℝ) (i : Fin 3) :
+theorem p3 : IsCompact (zeroSet spherePoly) ∧
+      (zeroSet spherePoly).Nonempty ∧
+      (∀ x : Fin 3 → ℝ, x ≠ 0 →
+        let r : ℝ := Real.sqrt (sqDist 0 x)
+        let yPos : Fin 3 → ℝ := fun i => x i / r
+        let yNeg : Fin 3 → ℝ := fun i => -x i / r
+        yPos ≠ yNeg ∧
+        {y ∈ zeroSet spherePoly |
+          ∃ lam : ℝ, ∀ i : Fin 3, y i - x i = lam * polyGrad spherePoly y i} = {yPos, yNeg} ∧
+        (∀ y ∈ zeroSet spherePoly, sqDist x yPos ≤ sqDist x y ∧ sqDist x y ≤ sqDist x yNeg) ∧
+        (∀ y ∈ zeroSet spherePoly, sqDist x y = sqDist x yPos → y = yPos)) ∧
+      (∀ y ∈ zeroSet spherePoly, sqDist 0 y = 1) := by
+  refine ⟨sphere_compact, ⟨fun i => if i = 0 then 1 else 0, by rw [mem_sphere]; simp⟩, ?_, ?_⟩
+  · intro x hx
+    have hsq : sqDist 0 x = x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 := by
+      simp [sqDist, Fin.sum_univ_three]
+    have hpos : 0 < sqDist 0 x := by
+      rw [hsq]
+      by_contra hn
+      apply hx
+      have h0 := sq_nonneg (x 0)
+      have h1 := sq_nonneg (x 1)
+      have h2 := sq_nonneg (x 2)
+      funext i
+      have hcase : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
+      have : x i ^ 2 = 0 := by rcases hcase with rfl | rfl | rfl <;> linarith
+      simpa using this
+    exact sphere_core x (Real.sqrt (sqDist 0 x)) (Real.sqrt_pos.mpr hpos)
+      (by rw [Real.sq_sqrt hpos.le, hsq])
+  · intro y hy
+    rw [mem_sphere] at hy
+    simp only [sqDist, Fin.sum_univ_three, Pi.zero_apply, sub_zero]
+    exact hy
+
+theorem mem_ell (a y : Fin 3 → ℝ) :
+    y ∈ zeroSet (ellipsoidPoly a) ↔ a 0 * y 0 ^ 2 + a 1 * y 1 ^ 2 + a 2 * y 2 ^ 2 = 1 := by
+  simp [zeroSet, ellipsoidPoly, Fin.sum_univ_three, sub_eq_zero]
+
+theorem grad_ell (a y : Fin 3 → ℝ) (i : Fin 3) :
     polyGrad (ellipsoidPoly a) y i = 2 * a i * y i := by
   fin_cases i <;>
-    simp [polyGrad, ellipsoidPoly, Fin.sum_univ_three, MvPolynomial.pderiv_X,
-      Derivation.leibniz_pow] <;>
+    simp [polyGrad, ellipsoidPoly, Fin.sum_univ_three, Derivation.leibniz_pow] <;>
     ring
 
-private lemma factor_natDegree {c : ℝ} (hc : c ≠ 0) :
-    ((1 - Polynomial.C c * Polynomial.X) ^ 2).natDegree = 2 ∧
-    (1 - Polynomial.C c * Polynomial.X) ^ 2 ≠ 0 := by
-  have hlin : (1 - Polynomial.C c * Polynomial.X).natDegree = 1 := by
-    have heq : (1 : Polynomial ℝ) - Polynomial.C c * Polynomial.X =
-        Polynomial.C (-c) * Polynomial.X + Polynomial.C 1 := by
-      simp [map_neg]; ring
-    have h1 : (Polynomial.C (-c) * Polynomial.X).natDegree = 1 :=
-      Polynomial.natDegree_C_mul_X (-c) (neg_ne_zero.mpr hc)
-    rw [heq, Polynomial.natDegree_add_eq_left_of_natDegree_lt
-      (by rw [Polynomial.natDegree_C, h1]; omega), h1]
-  have hlin_ne : (1 : Polynomial ℝ) - Polynomial.C c * Polynomial.X ≠ 0 := by
-    intro h0
-    rw [h0, Polynomial.natDegree_zero] at hlin
-    exact zero_ne_one hlin
-  refine ⟨?_, pow_ne_zero 2 hlin_ne⟩
-  rw [Polynomial.natDegree_pow, hlin]
+theorem lin_deg (c : ℝ) (hc : c ≠ 0) :
+    ((1 : Polynomial ℝ) - Polynomial.C c * Polynomial.X).natDegree = 1 := by
+  have h : (1 : Polynomial ℝ) - Polynomial.C c * Polynomial.X =
+      Polynomial.C (-c) * Polynomial.X + Polynomial.C 1 := by
+    rw [Polynomial.C_neg, Polynomial.C_1]; ring
+  rw [h]
+  exact Polynomial.natDegree_linear (neg_ne_zero.mpr hc)
 
-private lemma secularPoly_natDegree (a x : Fin 3 → ℝ) (ha : ∀ i, 0 < a i) :
-    (secularPoly a x).natDegree = 6 := by
-  set p : Fin 3 → Polynomial ℝ := fun j => (1 - Polynomial.C (2 * a j) * Polynomial.X) ^ 2
-  have hp_deg : ∀ j : Fin 3, (p j).natDegree = 2 := fun j =>
-    (factor_natDegree (mul_ne_zero two_ne_zero (ne_of_gt (ha j)))).1
-  have hp_ne : ∀ j : Fin 3, p j ≠ 0 := fun j =>
-    (factor_natDegree (mul_ne_zero two_ne_zero (ne_of_gt (ha j)))).2
-  set Q : Polynomial ℝ := ∏ j : Fin 3, p j
-  set S : Polynomial ℝ :=
-    ∑ i : Fin 3, Polynomial.C (a i * x i ^ 2) * ∏ j ∈ Finset.univ.erase i, p j
-  have hQ_deg : Q.natDegree = 6 := by
-    rw [Polynomial.natDegree_prod _ _ (fun j _ => hp_ne j)]
-    simp [hp_deg]
-  have hS_deg : S.natDegree ≤ 4 := by
-    refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ => ?_
-    calc (Polynomial.C (a i * x i ^ 2) * ∏ j ∈ Finset.univ.erase i, p j).natDegree
-        ≤ (Polynomial.C (a i * x i ^ 2)).natDegree +
-            (∏ j ∈ Finset.univ.erase i, p j).natDegree := Polynomial.natDegree_mul_le
-      _ = 0 + (∏ j ∈ Finset.univ.erase i, p j).natDegree := by rw [Polynomial.natDegree_C]
-      _ = (∏ j ∈ Finset.univ.erase i, p j).natDegree := zero_add _
-      _ ≤ ∑ j ∈ Finset.univ.erase i, (p j).natDegree := Polynomial.natDegree_prod_le _ _
-      _ = 4 := by
-        simp [hp_deg, Finset.card_erase_of_mem (Finset.mem_univ i)]
-  have hlt : S.natDegree < Q.natDegree := by omega
-  change (S - Q).natDegree = 6
-  rw [Polynomial.natDegree_sub_eq_right_of_natDegree_lt hlt, hQ_deg]
+theorem sec_deg (a x : Fin 3 → ℝ) (ha : ∀ i, 0 < a i) : (secularPoly a x).natDegree = 6 := by
+  have hne : ∀ j : Fin 3, (2 * a j) ≠ 0 := fun j => by have := ha j; positivity
+  have hP : ∀ j : Fin 3,
+      (((1 : Polynomial ℝ) - Polynomial.C (2 * a j) * Polynomial.X) ^ 2).natDegree = 2 := by
+    intro j
+    rw [Polynomial.natDegree_pow, lin_deg _ (hne j)]
+  have hP0 : ∀ j : Fin 3,
+      ((1 : Polynomial ℝ) - Polynomial.C (2 * a j) * Polynomial.X) ^ 2 ≠ 0 := by
+    intro j h
+    have := hP j
+    rw [h] at this
+    simp at this
+  have hprod : ∀ s : Finset (Fin 3),
+      (∏ j ∈ s, ((1 : Polynomial ℝ) - Polynomial.C (2 * a j) * Polynomial.X) ^ 2).natDegree
+        = 2 * s.card := by
+    intro s
+    rw [Polynomial.natDegree_prod _ _ (fun j _ => hP0 j), Finset.sum_congr rfl (fun j _ => hP j),
+      Finset.sum_const, smul_eq_mul, mul_comm]
+  have hS : (∑ i : Fin 3, Polynomial.C (a i * x i ^ 2) *
+      ∏ j ∈ Finset.univ.erase i,
+        ((1 : Polynomial ℝ) - Polynomial.C (2 * a j) * Polynomial.X) ^ 2).natDegree ≤ 4 := by
+    apply Polynomial.natDegree_sum_le_of_forall_le
+    intro i _
+    refine le_trans (Polynomial.natDegree_C_mul_le _ _) ?_
+    rw [hprod]
+    simp
+  have hPi := hprod Finset.univ
+  simp only [Finset.card_univ, Fintype.card_fin] at hPi
+  unfold secularPoly
+  rw [Polynomial.natDegree_sub_eq_right_of_natDegree_lt (by rw [hPi]; omega), hPi]
 
-private lemma part4_ellipsoid_secular (a x : Fin 3 → ℝ) (ha : ∀ i, 0 < a i) :
+theorem sec_eval (a x : Fin 3 → ℝ) (lam : ℝ) :
+    (secularPoly a x).eval lam =
+      a 0 * x 0 ^ 2 * ((1 - 2 * a 1 * lam) ^ 2 * (1 - 2 * a 2 * lam) ^ 2) +
+      a 1 * x 1 ^ 2 * ((1 - 2 * a 0 * lam) ^ 2 * (1 - 2 * a 2 * lam) ^ 2) +
+      a 2 * x 2 ^ 2 * ((1 - 2 * a 0 * lam) ^ 2 * (1 - 2 * a 1 * lam) ^ 2) -
+      (1 - 2 * a 0 * lam) ^ 2 * (1 - 2 * a 1 * lam) ^ 2 * (1 - 2 * a 2 * lam) ^ 2 := by
+  have e0 : (Finset.univ.erase (0 : Fin 3)) = {1, 2} := by decide
+  have e1 : (Finset.univ.erase (1 : Fin 3)) = {0, 2} := by decide
+  have e2 : (Finset.univ.erase (2 : Fin 3)) = {0, 1} := by decide
+  simp [secularPoly, Fin.sum_univ_three, Fin.prod_univ_three, e0, e1, e2]
+
+theorem p4 (a x : Fin 3 → ℝ) (ha : ∀ i, 0 < a i) :
     (secularPoly a x).natDegree = 6 ∧
-    (∀ y ∈ zeroSet (ellipsoidPoly a), ∀ lam : ℝ,
-      (∀ i : Fin 3, y i - x i = lam * polyGrad (ellipsoidPoly a) y i) →
-      (secularPoly a x).eval lam = 0 ∧
-      ((∀ i, x i ≠ 0) →
-        ∀ i : Fin 3, 1 - 2 * lam * a i ≠ 0 ∧ y i = x i / (1 - 2 * lam * a i))) := by
-  refine ⟨secularPoly_natDegree a x ha, ?_⟩
-  intro y hy lam hlam
-  have hy_eq : a 0 * y 0 ^ 2 + a 1 * y 1 ^ 2 + a 2 * y 2 ^ 2 = 1 := by
-    have h0 : MvPolynomial.aeval y (ellipsoidPoly a) = 0 := hy
-    simp only [ellipsoidPoly, Fin.sum_univ_three, map_sub, map_add, map_mul, map_pow,
-      map_one, MvPolynomial.aeval_C, MvPolynomial.aeval_X, Algebra.algebraMap_self,
-      RingHom.id_apply] at h0
-    linarith
-  have hcoord : ∀ i : Fin 3, y i * (1 - 2 * lam * a i) = x i := by
+      (∀ y ∈ zeroSet (ellipsoidPoly a), ∀ lam : ℝ,
+        (∀ i : Fin 3, y i - x i = lam * polyGrad (ellipsoidPoly a) y i) →
+        (secularPoly a x).eval lam = 0 ∧
+        ((∀ i, x i ≠ 0) →
+          ∀ i : Fin 3, 1 - 2 * lam * a i ≠ 0 ∧ y i = x i / (1 - 2 * lam * a i))) := by
+  refine ⟨sec_deg a x ha, ?_⟩
+  intro y hy lam hl
+  rw [mem_ell] at hy
+  simp only [grad_ell] at hl
+  have hx : ∀ i, x i = y i * (1 - 2 * lam * a i) := by
     intro i
-    have hi := hlam i
-    rw [polyGrad_ellipsoidPoly] at hi
-    linarith
+    linarith [hl i]
   constructor
-  · have h0 : Finset.univ.erase (0 : Fin 3) = {1, 2} := by decide
-    have h1 : Finset.univ.erase (1 : Fin 3) = {0, 2} := by decide
-    have h2 : Finset.univ.erase (2 : Fin 3) = {0, 1} := by decide
-    simp only [secularPoly, Fin.sum_univ_three, Fin.prod_univ_three, h0, h1, h2,
-      Finset.prod_pair (by decide : (1 : Fin 3) ≠ 2),
-      Finset.prod_pair (by decide : (0 : Fin 3) ≠ 2),
-      Finset.prod_pair (by decide : (0 : Fin 3) ≠ 1),
-      Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
-      Polynomial.eval_pow, Polynomial.eval_one, Polynomial.eval_X]
-    rw [← hcoord 0, ← hcoord 1, ← hcoord 2]
+  · rw [sec_eval, hx 0, hx 1, hx 2]
     linear_combination
-      ((1 - 2 * a 0 * lam) ^ 2 * (1 - 2 * a 1 * lam) ^ 2 * (1 - 2 * a 2 * lam) ^ 2) * hy_eq
+      ((1 - 2 * a 0 * lam) ^ 2 * (1 - 2 * a 1 * lam) ^ 2 * (1 - 2 * a 2 * lam) ^ 2) * hy
   · intro hxne i
-    have hi := hcoord i
-    have hdenom : 1 - 2 * lam * a i ≠ 0 := by
-      intro h0
-      rw [h0, mul_zero] at hi
-      exact hxne i hi.symm
-    exact ⟨hdenom, (eq_div_iff hdenom).mpr hi⟩
+    have hu : 1 - 2 * lam * a i ≠ 0 := by
+      intro h
+      apply hxne i
+      rw [hx i, h, mul_zero]
+    refine ⟨hu, ?_⟩
+    rw [hx i]
+    field_simp
 
 end OMA.P_mo_189282
 
-theorem OMA.solution : type_of% @OMA.S_mo_189282.main := by
-  exact ⟨OMA.P_mo_189282.part1_compact_nearest,
-    OMA.P_mo_189282.part2_lagrange_ed,
-    OMA.P_mo_189282.part3_unit_sphere,
-    OMA.P_mo_189282.part4_ellipsoid_secular⟩
+open OMA.S_mo_189282 OMA.P_mo_189282 in
+/-- Compactness gives the minimizer; the Lagrange multiplier theorem with the strict derivative of polynomial evaluation gives the critical equation; the sphere and ellipsoid cases are explicit algebra (Cauchy-Schwarz via squares, degree count of the secular polynomial). -/
+theorem OMA.solution : type_of% @OMA.S_mo_189282.main :=
+  ⟨p1, p2, p3, p4⟩
