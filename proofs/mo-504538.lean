@@ -1,410 +1,218 @@
 import OMAStatements.S_mo_504538
+import Mathlib
 
-/- Crux:
-For every universe u, all schemes X Y : Scheme.{u}, and every morphism
-f : Y ⟶ X with IsClosedImmersion f and IsAffine Y, if f is surjective on
-points and for every affine open U of X the ideal ker(f.app U) has square
-zero, then for every a : Γ(Y, ⊤) there is an A : Γ(X, ⊤) with f.appTop A = a.
--/
+namespace OMA.S_mo_504538
 
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
-open OMA.S_mo_504538
-open scoped AlgebraicGeometry Filter
+section Aux
+variable {R : Nat → Type} [∀ n, CommRing (R n)] {S : InvRingSys R}
 
-universe u
+lemma invLim_ext {x y : InvLim S} (h : ∀ n, x.val n = y.val n) : x = y := by
+  cases x; cases y
+  simp only [InvLim.mk.injEq]
+  funext n; exact h n
 
-private def res {X : Scheme.{u}} {U V : X.Opens} (h : V ≤ U) :
-    Γ(X, U) →+* Γ(X, V) := (X.presheaf.map (homOfLE h).op).hom
+lemma pi_zero (n : Nat) : S.π n 0 = 0 := (invLimZero S).compat n
 
-private theorem res_res {X : Scheme.{u}} {U V W : X.Opens} (h : W ≤ V) (g : V ≤ U)
-    (a : Γ(X, U)) : res h (res g a) = res (h.trans g) a := by
-  simp only [res, ← CommRingCat.comp_apply, ← Functor.map_comp]
-  rfl
-
-private theorem app_res {X Y : Scheme.{u}} (f : Y ⟶ X) {U V : X.Opens} (h : V ≤ U)
-    (a : Γ(X, U)) :
-    f.app V (res h a) = res (f.preimage_mono h) (f.app U a) := by
-  change f.app V ((X.presheaf.map (homOfLE h).op) a) =
-    (Y.presheaf.map ((Opens.map f.base).map (homOfLE h)).op) (f.app U a)
-  rw [← CommRingCat.comp_apply, f.naturality, CommRingCat.comp_apply]
-  rfl
-
-private theorem preimage_inj {X Y : Scheme.{u}} {f : Y ⟶ X} (hf : Function.Surjective f) :
-    Function.Injective (fun U : X.Opens ↦ f ⁻¹ᵁ U) := by
-  intro U V h
-  ext x
-  obtain ⟨y, rfl⟩ := hf x
-  exact SetLike.ext_iff.mp h y
-
-private theorem exists_affine_principal_cover {X Y : Scheme.{u}}
-    (f : Y ⟶ X) [IsClosedImmersion f] [IsAffine Y] :
-    ∃ s : Finset Γ(Y, ⊤), Ideal.span (s : Set Γ(Y, ⊤)) = ⊤ ∧
-      ∀ r ∈ s, ∃ U : X.affineOpens, f ⁻¹ᵁ U.1 = Y.basicOpen r := by
-  classical
-  let S : Set Γ(Y, ⊤) := {r | ∃ U : X.affineOpens, f ⁻¹ᵁ U.1 = Y.basicOpen r}
-  have hS : Ideal.span S = ⊤ := by
-    rw [← (isAffineOpen_top Y).self_le_iSup_basicOpen_iff]
-    intro y _
-    obtain ⟨U, hU, hyU, _⟩ := exists_isAffineOpen_mem_and_subset (x := f y) (U := ⊤) (by trivial)
-    obtain ⟨_, ⟨_, ⟨r, rfl⟩, rfl⟩, hyr, hrU⟩ :=
-      (isBasis_basicOpen Y).exists_subset_of_mem_open (show y ∈ f ⁻¹ᵁ U from hyU) (f ⁻¹ᵁ U).2
-    obtain ⟨a, ha⟩ := f.app_surjective U hU (res le_top r)
-    have eq : f ⁻¹ᵁ (X.basicOpen a) = Y.basicOpen r := by
-      rw [Scheme.preimage_basicOpen, ha]
-      change Y.basicOpen (Y.presheaf.map (homOfLE le_top).op r) = _
-      rw [Y.basicOpen_res]
-      exact inf_eq_right.mpr hrU
-    exact Opens.mem_iSup.mpr ⟨⟨r, ⟨⟨_, hU.basicOpen a⟩, eq⟩⟩, hyr⟩
-  obtain ⟨s, hs, hspan⟩ := (Ideal.span_eq_top_iff_finite S).mp hS
-  exact ⟨s, hspan, fun r hr ↦ hs hr⟩
-
-private theorem basicOpen_res {X : Scheme.{u}} {U V : X.Opens} (h : V ≤ U)
-    (a : Γ(X, U)) : X.basicOpen (res h a) = V ⊓ X.basicOpen a :=
-  X.basicOpen_res a (homOfLE h).op
-
-private theorem vanish_after_power {X : Scheme.{u}} {U V : X.Opens} (hU : IsAffineOpen U)
-    (g : Γ(X, U)) (e : X.basicOpen g = V) (b : Γ(X, U))
-    (hb : res (e.symm.trans_le (X.basicOpen_le g)) b = 0) :
-    ∃ n : ℕ, g ^ n * b = 0 := by
-  subst V
-  exact exists_pow_mul_eq_zero_of_res_basicOpen_eq_zero_of_isAffineOpen X hU b g hb
-
-private theorem extend_kernel_section {X Y : Scheme.{u}} (f : Y ⟶ X) [IsClosedImmersion f]
-    {U V : X.Opens} (hU : IsAffineOpen U)
-    (g : Γ(X, U)) (e : X.basicOpen g = V) (d : Γ(X, V)) (hd : f.app V d = 0) :
-    ∀ᶠ n : ℕ in Filter.atTop, ∃ b : Γ(X, U), f.app U b = 0 ∧
-      res (e.symm.trans_le (X.basicOpen_le g)) b =
-        (res (e.symm.trans_le (X.basicOpen_le g)) g) ^ n * d := by
-  subst V
-  let v := X.basicOpen_le g
-  letI := hU.isLocalization_basicOpen g
-  obtain ⟨p, a, ha⟩ := IsLocalization.Away.surj g d
-  change d * res v g ^ p = res v a at ha
-  rw [mul_comm] at ha
-  have hz : res (f.preimage_mono v) (f.app U a) = 0 := by
-    rw [← app_res f v a, ← ha]
-    change (f.app _).hom (res v g ^ p * d) = 0
-    rw [map_mul, show (f.app _).hom d = 0 from hd, mul_zero]
-  have e : Y.basicOpen (f.app U g) = f ⁻¹ᵁ X.basicOpen g := (f.preimage_basicOpen g).symm
-  obtain ⟨q, hq⟩ := vanish_after_power (hU.preimage f) (f.app U g) e (f.app U a) hz
-  refine Filter.eventually_atTop.mpr ⟨q + p, fun n hn ↦ ?_⟩
-  have hn' : q ≤ n - p := by omega
-  refine ⟨g ^ (n - p) * a, ?_, ?_⟩
-  · change (f.app U).hom (g ^ (n - p) * a) = 0
-    rw [map_mul, map_pow, ← Nat.sub_add_cancel hn', pow_add, mul_assoc]
-    rw [show (f.app U).hom g ^ q * (f.app U).hom a = 0 from hq, mul_zero]
-  · change res v (g ^ (n - p) * a) = res v g ^ n * d
-    rw [map_mul, map_pow, ← ha, ← mul_assoc, ← pow_add, Nat.sub_add_cancel (by omega : p ≤ n)]
-
-private theorem mul_eq_of_square_zero {R S : Type*} [CommRing R] [CommRing S]
-    (φ : R →+* S) (hsq : RingHom.ker φ ^ 2 = ⊥) {a b z : R}
-    (hab : φ a = φ b) (hz : φ z = 0) (n : ℕ) :
-    a ^ n * z = b ^ n * z := by
-  have h : a ^ n - b ^ n ∈ RingHom.ker φ := by
-    rw [RingHom.mem_ker, map_sub, map_pow, map_pow, hab, sub_self]
-  have hm := Ideal.mul_mem_mul h (RingHom.mem_ker.mpr hz)
-  rw [← pow_two, hsq, Ideal.mem_bot, sub_mul, sub_eq_zero] at hm
-  exact hm
-
-set_option maxHeartbeats 1000000 in
-private theorem square_zero_sections_surjective {X Y : Scheme.{u}}
-    (f : Y ⟶ X) [IsClosedImmersion f] [IsAffine Y]
-    (hf : Function.Surjective f)
-    (hsq : ∀ U : X.affineOpens, (RingHom.ker (f.app U.1).hom) ^ 2 = ⊥) :
-    Function.Surjective f.appTop := by
-  classical
-  intro a
-  obtain ⟨s, hspan, hs⟩ := exists_affine_principal_cover f
-  choose U hU using fun i : s ↦ hs i.1 i.2
-  let V (i j : s) : X.Opens := (U i).1 ⊓ (U j).1
-  let L (i j : s) : Γ(X, (U i).1) →+* Γ(X, V i j) := res inf_le_left
-  let R (i j : s) : Γ(X, (U j).1) →+* Γ(X, V i j) := res inf_le_right
-  choose a' ha' using fun i : s ↦ f.app_surjective _ (U i).2 (res le_top a)
-  choose g hg using fun (i k : s) ↦ f.app_surjective _ (U i).2 (res le_top (k : Γ(Y, ⊤)))
-  have e (i k : s) : X.basicOpen (g i k) = V i k := by
-    apply preimage_inj hf
-    change f ⁻¹ᵁ X.basicOpen (g i k) = f ⁻¹ᵁ V i k
-    rw [Scheme.preimage_basicOpen, hg, basicOpen_res, ← hU k]
+lemma sum_val (r : Nat) (f : Fin r → InvLim S) (j : Nat) :
+    (invLimSum r f).val j = ∑ i, (f i).val j := by
+  induction r with
+  | zero => simp [invLimSum, invLimZero]
+  | succ r ih =>
+    rw [Fin.sum_univ_succ]
+    simp only [invLimSum, invLimAdd]
+    rw [ih]
     rfl
-  have hV (i j : s) : IsAffineOpen (V i j) := e i j ▸ (U i).2.basicOpen (g i j)
-  let d (i j : s) : Γ(X, V i j) := L i j (a' i) - R i j (a' j)
-  have hd (i j : s) : f.app (V i j) (d i j) = 0 := by
-    change (f.app (V i j)).hom (res inf_le_left (a' i) - res inf_le_right (a' j)) = 0
-    rw [map_sub]
-    change f.app _ (res inf_le_left (a' i)) - f.app _ (res inf_le_right (a' j)) = 0
-    simp only [app_res, ha', res_res, sub_self]
-  have hgg (i j k : s) : f.app (V i j) (L i j (g i k)) = f.app (V i j) (R i j (g j k)) := by
-    change f.app _ (res inf_le_left (g i k)) = f.app _ (res inf_le_right (g j k))
-    simp only [app_res, hg, res_res]
-  -- For each k, extend the differences against the lift on U k and clear denominators.
-  have patch (k : s) : ∃ (n : ℕ) (b : ∀ i : s, Γ(X, (U i).1)),
-      (∀ i, f.app (U i).1 (b i) = 0) ∧
-      ∀ i j, L i j (b i) - R i j (b j) = (L i j (g i k)) ^ n * d i j := by
-    have hExt (i : s) : ∀ᶠ p : ℕ in Filter.atTop, ∃ b : Γ(X, (U i).1),
-        f.app (U i).1 b = 0 ∧ L i k b = (L i k (g i k)) ^ p * d i k :=
-      extend_kernel_section f (U i).2 (g i k) (e i k) (d i k) (hd i k)
-    obtain ⟨p, hp⟩ := (Filter.eventually_all.mpr hExt).exists
-    choose b hb0 hb using hp
-    have vanish (i j : s) : ∃ q : ℕ, (L i j (g i k)) ^ q *
-        (L i j (b i) - R i j (b j) - (L i j (g i k)) ^ p * d i j) = 0 := by
-      let W : X.Opens := V i j ⊓ (U k).1
-      have hw : X.basicOpen (L i j (g i k)) = W := by
-        change X.basicOpen (res inf_le_left (g i k)) = W
-        rw [basicOpen_res, e]
-        dsimp [V, W]
-        ac_rfl
-      have hWi : W ≤ V i k := le_inf (inf_le_left.trans inf_le_left) inf_le_right
-      have hWj : W ≤ V j k := le_inf (inf_le_left.trans inf_le_right) inf_le_right
-      let r : Γ(X, V i j) →+* Γ(X, W) := res inf_le_left
-      let ri : Γ(X, V i k) →+* Γ(X, W) := res hWi
-      let rj : Γ(X, V j k) →+* Γ(X, W) := res hWj
-      have ai : r (L i j (b i)) = r (L i j (g i k)) ^ p * ri (d i k) := by
-        have H := congrArg ri (hb i)
-        simpa only [L, r, ri, res_res, map_mul, map_pow] using H
-      have aj : r (R i j (b j)) = r (R i j (g j k)) ^ p * rj (d j k) := by
-        have H := congrArg rj (hb j)
-        simpa only [L, R, r, rj, res_res, map_mul, map_pow] using H
-      have aj' : r (R i j (b j)) = r (L i j (g i k)) ^ p * rj (d j k) := by
-        rw [aj]
-        apply mul_eq_of_square_zero (f.app W).hom (hsq ⟨W, hw ▸ (hV i j).basicOpen _⟩) _ _ p
-        · change f.app W (res inf_le_left (R i j (g j k))) =
-            f.app W (res inf_le_left (L i j (g i k)))
-          let h : W ≤ V i j := inf_le_left
-          rw [app_res f h (R i j (g j k)), app_res f h (L i j (g i k)), hgg]
-        · change f.app W (res hWj (d j k)) = 0
-          rw [app_res, hd, map_zero]
-      have hdW : ri (d i k) - rj (d j k) = r (d i j) := by
-        simp only [d, r, ri, rj, L, R, map_sub, res_res]
-        abel
-      apply vanish_after_power (hV i j) (L i j (g i k)) hw
-      change r (L i j (b i) - R i j (b j) - (L i j (g i k)) ^ p * d i j) = 0
-      rw [map_sub, map_sub, map_mul, map_pow, ai, aj', ← mul_sub, hdW, sub_self]
-    choose q hq using vanish
-    let Q := Finset.univ.sup (fun ij : s × s ↦ q ij.1 ij.2)
-    refine ⟨Q + p, fun i ↦ (g i k) ^ Q * b i, ?_, ?_⟩
-    · intro i
-      change (f.app (U i).1).hom ((g i k) ^ Q * b i) = 0
-      simp only [map_mul, show (f.app (U i).1).hom (b i) = 0 from hb0 i, mul_zero]
-    · intro i j
-      have qle : q i j ≤ Q := Finset.le_sup (f := fun ij : s × s ↦ q ij.1 ij.2)
-        (Finset.mem_univ (i, j))
-      have H : (L i j (g i k)) ^ Q *
-          (L i j (b i) - R i j (b j) - (L i j (g i k)) ^ p * d i j) = 0 := by
-        rw [← Nat.sub_add_cancel qle, pow_add, mul_assoc, hq, mul_zero]
-      have comp : (R i j (g j k)) ^ Q * R i j (b j) =
-          (L i j (g i k)) ^ Q * R i j (b j) := by
-        apply mul_eq_of_square_zero (f.app (V i j)).hom (hsq ⟨_, hV i j⟩) (hgg i j k).symm _ Q
-        change f.app _ (res inf_le_right (b j)) = 0
-        rw [app_res, hb0, map_zero]
-      rw [map_mul, map_mul, map_pow, map_pow, comp, ← mul_sub]
-      rwa [mul_sub, ← mul_assoc, ← pow_add, sub_eq_zero] at H
-  choose n b hb0 hb using patch
-  -- The powers of the covering functions still generate the unit ideal.
-  have hspan' : Ideal.span (Set.range (fun i : s ↦ (i : Γ(Y, ⊤)) ^ n i)) = ⊤ :=
-    Ideal.span_range_pow_eq_top _ hspan n
-  have h1 : (1 : Γ(Y, ⊤)) ∈ Ideal.span (Set.range (fun i : s ↦ (i : Γ(Y, ⊤)) ^ n i)) :=
-    by simp [hspan']
-  obtain ⟨c, hc⟩ := Ideal.mem_span_range_iff_exists_fun.mp h1
-  choose c' hc' using fun (i k : s) ↦ f.app_surjective _ (U i).2 (res le_top (c k))
-  let E (i : s) : Γ(X, (U i).1) := ∑ k : s, c' i k * b k i
-  let S (i : s) : Γ(X, (U i).1) := a' i - E i
-  have Sy (i : s) : f.app (U i).1 (S i) = res le_top a := by
-    change (f.app (U i).1).hom (a' i - ∑ k : s, c' i k * b k i) = _
-    simp only [map_sub, map_sum, map_mul, show ∀ k, (f.app (U i).1).hom (b k i) = 0 from
-      fun k ↦ hb0 k i, mul_zero, Finset.sum_const_zero, sub_zero]
-    exact ha' i
-  have compatible : TopCat.Presheaf.IsCompatible X.presheaf (fun i ↦ (U i).1) S := by
-    intro i j
-    change L i j (S i) = R i j (S j)
-    simp only [S, map_sub]
-    suffices H : L i j (E i) - R i j (E j) = d i j by
-      change L i j (E i) - R i j (E j) = L i j (a' i) - R i j (a' j) at H
-      linear_combination -H
-    let φ := (f.app (V i j)).hom
-    have hcoeff (k : s) : φ (L i j (c' i k)) = φ (R i j (c' j k)) := by
-      change f.app _ (res inf_le_left (c' i k)) = f.app _ (res inf_le_right (c' j k))
-      simp only [app_res, hc', res_res]
-    have hbr (k : s) : φ (R i j (b k j)) = 0 := by
-      change f.app _ (res inf_le_right (b k j)) = 0
-      rw [app_res, hb0, map_zero]
-    have hmul (k : s) : R i j (c' j k) * R i j (b k j) =
-        L i j (c' i k) * R i j (b k j) := by
-      simpa only [pow_one] using mul_eq_of_square_zero φ (hsq ⟨_, hV i j⟩)
-        (hcoeff k).symm (hbr k) 1
-    have hsum : φ (∑ k : s, L i j (c' i k) * (L i j (g i k)) ^ n k) = 1 := by
-      simp only [map_sum, map_mul, map_pow]
-      change (∑ k : s, f.app _ (res inf_le_left (c' i k)) *
-        (f.app _ (res inf_le_left (g i k))) ^ n k) = 1
-      simp only [app_res, hc', hg, res_res, ← map_pow, ← map_mul, ← map_sum]
-      rw [hc, map_one]
-    have hscale : (∑ k : s, L i j (c' i k) * (L i j (g i k)) ^ n k) * d i j = d i j := by
-      simpa only [pow_one, one_mul] using mul_eq_of_square_zero φ (hsq ⟨_, hV i j⟩)
-        (hsum.trans φ.map_one.symm) (hd i j) 1
-    simp only [E, map_sum, map_mul, ← Finset.sum_sub_distrib, hmul, ← mul_sub, hb, ← mul_assoc]
-    rw [← Finset.sum_mul, hscale]
-  -- Glue the corrected lifts and check the image on the same cover.
-  have hcoverY : (⊤ : Y.Opens) ≤ ⨆ i : s, f ⁻¹ᵁ (U i).1 := by
-    simp_rw [hU]
-    exact ((isAffineOpen_top Y).self_le_iSup_basicOpen_iff).mpr hspan
-  have hcoverX : (⊤ : X.Opens) ≤ ⨆ i : s, (U i).1 := by
-    intro x _
-    obtain ⟨y, rfl⟩ := hf x
-    obtain ⟨j, hj⟩ := Opens.mem_iSup.mp (hcoverY (show y ∈ (⊤ : Y.Opens) from trivial))
-    exact Opens.mem_iSup.mpr ⟨j, hj⟩
-  obtain ⟨A, hA, _⟩ := X.sheaf.existsUnique_gluing' (fun i ↦ (U i).1) ⊤
-    (fun _ ↦ homOfLE le_top) hcoverX S compatible
-  refine ⟨A, ?_⟩
-  apply Y.sheaf.eq_of_locally_eq' (fun i ↦ f ⁻¹ᵁ (U i).1) ⊤
-    (fun _ ↦ homOfLE le_top) hcoverY
-  intro i
-  let h : (U i).1 ≤ ⊤ := le_top
-  change res (f.preimage_mono h) (f.app ⊤ A) = res le_top a
-  rw [← app_res f h A, show res h A = S i from hA i, Sy]
 
-private theorem affine_of_square_zero {X Y : Scheme.{u}}
-    (f : Y ⟶ X) [IsClosedImmersion f] [IsAffine Y]
-    (hf : Function.Surjective f)
-    (hsq : ∀ U : X.affineOpens, (RingHom.ker (f.app U.1).hom) ^ 2 = ⊥) :
-    IsAffine X := by
-  classical
-  obtain ⟨s, hspan, hs⟩ := exists_affine_principal_cover f
-  let t : s → Γ(Y, ⊤) := Subtype.val
-  have ht : Set.range t = (s : Set Γ(Y, ⊤)) := by simp [t]
-  have hsurj := square_zero_sections_surjective f hf hsq
-  choose a ha using fun j : s ↦ hsurj (t j)
-  have incl : ∀ j, IsAffineOpen (X.basicOpen (a j)) := by
-    intro j
-    obtain ⟨U, hU⟩ := hs _ j.property
-    have eq : X.basicOpen (a j) = U.1 := preimage_inj hf (by
-      change f ⁻¹ᵁ X.basicOpen (a j) = f ⁻¹ᵁ U.1
-      rw [Scheme.preimage_basicOpen_top, ha, hU])
-    exact eq ▸ U.2
-  refine isAffine_of_isAffineOpen_basicOpen (Set.range a) ?_ (by rintro _ ⟨j, rfl⟩; exact incl j)
-  have hmap : Ideal.map f.appTop.hom (Ideal.span (Set.range a)) = ⊤ := by
-    rw [Ideal.map_span, ← Set.range_comp, show f.appTop ∘ a = t by funext j; exact ha j, ht, hspan]
-  have hm : (1 : Γ(Y, ⊤)) ∈ Ideal.map f.appTop.hom (Ideal.span (Set.range a)) := by simp [hmap]
-  obtain ⟨b, hb, hb1⟩ := (Ideal.mem_map_iff_of_surjective _ hsurj).mp hm
-  have he : X.basicOpen b = ⊤ := preimage_inj hf (by
-    change f ⁻¹ᵁ X.basicOpen b = (⊤ : Y.Opens)
-    rw [Scheme.preimage_basicOpen_top, show f.appTop b = 1 from hb1, Y.basicOpen_one])
-  apply Ideal.eq_top_of_isUnit_mem _ hb
-  apply X.toRingedSpace.isUnit_of_isUnit_germ
-  intro x hx
-  exact (X.mem_basicOpen_top b x).mp (he.ge hx)
+lemma inKer_iff {j : Nat} {a b : InvLim S} (h : a.val j = b.val j) : InKer j a ↔ InKer j b := by
+  unfold InKer proj; rw [h]
 
-private theorem pow_inclusion_closed {X : Scheme.{u}} (I : X.IdealSheafData)
-    {m n : ℕ} (hmn : m ≤ n) :
-    IsClosedImmersion (Scheme.IdealSheafData.inclusion
-      (I := I ^ (n + 1)) (J := I ^ (m + 1))
-      (fun _ ↦ Ideal.pow_le_pow_right (Nat.succ_le_succ hmn))) := by
-  let L := I ^ (n + 1)
-  let K := I ^ (m + 1)
-  let f : K.subscheme ⟶ L.subscheme :=
-    Scheme.IdealSheafData.inclusion (fun _ ↦ Ideal.pow_le_pow_right (Nat.succ_le_succ hmn))
-  haveI : IsClosedImmersion (f ≫ L.subschemeι) := by
-    have h : f ≫ L.subschemeι = K.subschemeι := Scheme.IdealSheafData.inclusion_subschemeι _
-    rw [h]
-    infer_instance
-  exact IsClosedImmersion.of_comp_isClosedImmersion f L.subschemeι
+lemma ker_mono (x : InvLim S) (m : Nat) : ∀ k, InKer (m + k) x → InKer m x := by
+  intro k
+  induction k with
+  | zero => exact id
+  | succ k ih =>
+    intro h
+    apply ih
+    unfold InKer proj at h ⊢
+    rw [← x.compat (m + k)]
+    change S.π (m + k) (x.val (m + k + 1)) = 0
+    change x.val (m + k + 1) = 0 at h
+    rw [h, pi_zero]
 
-private theorem pow_inclusion_kernel {X : Scheme.{u}} (I : X.IdealSheafData)
-    {m n : ℕ} (hmn : m ≤ n) (k : ℕ) (hk : n + 1 ≤ (m + 1) * k) :
-    let f := Scheme.IdealSheafData.inclusion
-      (I := I ^ (n + 1)) (J := I ^ (m + 1))
-      (fun _ ↦ Ideal.pow_le_pow_right (Nat.succ_le_succ hmn))
-    f.ker ^ k = ⊥ := by
-  let L := I ^ (n + 1)
-  let K := I ^ (m + 1)
-  let f : K.subscheme ⟶ L.subscheme :=
-    Scheme.IdealSheafData.inclusion (fun _ ↦ Ideal.pow_le_pow_right (Nat.succ_le_succ hmn))
-  change f.ker ^ k = ⊥
-  let U (V : X.affineOpens) : L.subscheme.affineOpens :=
-    ⟨L.subschemeι ⁻¹ᵁ V.1, V.2.preimage L.subschemeι⟩
-  have hcover : ⨆ V, (U V).1 = ⊤ := by
-    apply top_unique
-    intro z _
-    obtain ⟨V, hV, hz, _⟩ :=
-      exists_isAffineOpen_mem_and_subset (x := L.subschemeι z) (U := ⊤) (by trivial)
-    exact Opens.mem_iSup.mpr ⟨⟨V, hV⟩, hz⟩
-  apply Scheme.IdealSheafData.ext_of_iSup_eq_top U hcover
-  intro V
-  change (f.ker.ideal (U V)) ^ k = ⊥
-  have hcomp : f ≫ L.subschemeι = K.subschemeι :=
-    Scheme.IdealSheafData.inclusion_subschemeι _
-  have hcomap : (f.ker.ideal (U V)).comap (L.subschemeι.app V.1).hom = K.ideal V := by
-    rw [← Scheme.IdealSheafData.ideal_map_of_isAffineHom, Scheme.IdealSheafData.map_ker,
-      hcomp, Scheme.IdealSheafData.ker_subschemeι]
-  rw [← Ideal.map_comap_of_surjective (L.subschemeι.app V.1).hom
-    (L.subschemeι_app_surjective V) (f.ker.ideal (U V)), hcomap, ← Ideal.map_pow]
-  change Ideal.map (L.subschemeι.app V.1).hom ((I.ideal V ^ (m + 1)) ^ k) = ⊥
-  apply le_antisymm _ bot_le
-  rw [← pow_mul, Ideal.map_le_iff_le_comap, ← RingHom.ker_eq_comap_bot,
-    L.ker_subschemeι_app V]
-  exact Ideal.pow_le_pow_right hk
+lemma ker_le {x : InvLim S} {a b : Nat} (hab : b ≤ a) (h : InKer a x) : InKer b x := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hab
+  exact ker_mono x b k h
 
-private theorem pow_inclusion_surjective {X : Scheme.{u}} (I : X.IdealSheafData)
-    {m n : ℕ} (hmn : m ≤ n) :
-    Function.Surjective (Scheme.IdealSheafData.inclusion
-      (I := I ^ (n + 1)) (J := I ^ (m + 1))
-      (fun _ ↦ Ideal.pow_le_pow_right (Nat.succ_le_succ hmn))) := by
-  let L := I ^ (n + 1)
-  let K := I ^ (m + 1)
-  let f : K.subscheme ⟶ L.subscheme :=
-    Scheme.IdealSheafData.inclusion (fun _ ↦ Ideal.pow_le_pow_right (Nat.succ_le_succ hmn))
-  intro x
-  have h : L.subschemeι x ∈ Set.range K.subschemeι := by
-    rw [K.range_subschemeι, show K.support = L.support by simp [K, L]]
-    rw [← L.range_subschemeι]
-    exact ⟨x, rfl⟩
-  obtain ⟨y, hy⟩ := h
-  refine ⟨y, L.subschemeι.isClosedEmbedding.injective ?_⟩
-  exact (Scheme.Hom.comp_apply f L.subschemeι y).symm.trans
-    ((congrArg (fun g : K.subscheme ⟶ X ↦ g y)
-      (Scheme.IdealSheafData.inclusion_subschemeι _)).trans hy)
+lemma cauchy (y : Nat → InvLim S) (hy : ∀ n, InKer n (invLimSub (y (n + 1)) (y n))) :
+    ∃ l : InvLim S, ∀ n, InKer n (invLimSub l (y n)) := by
+  refine ⟨⟨fun n => (y n).val n, fun n => ?_⟩, fun n => ?_⟩
+  · rw [(y (n + 1)).compat n]
+    have := hy n
+    unfold InKer proj invLimSub invLimAdd invLimNeg at this
+    exact add_neg_eq_zero.mp this
+  · show (y n).val n + -(y n).val n = 0
+    exact add_neg_cancel _
 
-private theorem affine_thickenings {X Z : Scheme.{u}} (i : Z ⟶ X)
-    [IsClosedImmersion i] [IsAffine Z] (n : ℕ) : IsAffine ((thickenings i.ker).obj n) := by
+lemma gen (n r : Nat) (g : Fin r → InvLim S) (hg : StepwiseGen n r g) (x : InvLim S)
+    (hx : InKer n x) : ∃ c : Fin r → InvLim S, x = invLimSum r (fun i => invLimMul (c i) (g i)) := by
+  obtain ⟨_, h2, h3⟩ := hg
+  let P : Nat → (Fin r → InvLim S) → Prop := fun m D =>
+    InKer (n + m + 1) (invLimSub x (invLimSum r (fun i => invLimMul (D i) (g i))))
+  have hstep : ∀ m (D : Fin r → InvLim S), P m D → ∃ d : Fin r → InvLim S,
+      (∀ i, InKer m (d i)) ∧ P (m + 1) (fun i => invLimAdd (D i) (d i)) := by
+    intro m D hD
+    obtain ⟨d, hd1, hd2⟩ := h3 m _ hD
+    refine ⟨d, hd1, ?_⟩
+    show InKer (n + m + 2) _
+    refine (inKer_iff ?_).mpr hd2
+    simp only [invLimSub, invLimAdd, invLimNeg, invLimMul, sum_val, add_mul,
+      Finset.sum_add_distrib]
+    ring
+  obtain ⟨D0, hD0⟩ := h2 x hx
+  let seq : (m : Nat) → {D : Fin r → InvLim S // P m D} := fun m =>
+    Nat.rec (motive := fun m => {D : Fin r → InvLim S // P m D}) ⟨D0, hD0⟩
+      (fun m s => ⟨fun i => invLimAdd (s.1 i) (Classical.choose (hstep m s.1 s.2) i),
+        (Classical.choose_spec (hstep m s.1 s.2)).2⟩) m
+  have hseq : ∀ m i, InKer m (invLimSub ((seq (m + 1)).1 i) ((seq m).1 i)) := by
+    intro m i
+    have hd := (Classical.choose_spec (hstep m (seq m).1 (seq m).2)).1 i
+    refine (inKer_iff ?_).mpr hd
+    show ((seq m).1 i).val m + _ + -((seq m).1 i).val m = _
+    ring
+  choose c hc using fun i => cauchy (fun m => (seq m).1 i) (fun m => hseq m i)
+  refine ⟨c, invLim_ext fun j => ?_⟩
+  have h1 : InKer j (invLimSub x (invLimSum r (fun i => invLimMul ((seq j).1 i) (g i)))) :=
+    ker_le (by omega) (seq j).2
+  unfold InKer proj at h1
+  simp only [invLimSub, invLimAdd, invLimNeg, sum_val, invLimMul] at h1
+  rw [sum_val]
+  have hc' : ∀ i, (c i).val j = ((seq j).1 i).val j := fun i => by
+    have := hc i j
+    unfold InKer proj invLimSub invLimAdd invLimNeg at this
+    exact add_neg_eq_zero.mp this
+  simp only [invLimMul, hc']
+  exact add_neg_eq_zero.mp h1
+
+end Aux
+
+lemma lift : ∀ (n : Nat) (R : Nat → Type) [∀ n, CommRing (R n)] (S : InvRingSys R),
+    AllSurj S → ∀ a : R n, ∃ x : InvLim S, proj n x = a := by
+  intro n
   induction n with
   | zero =>
-    change IsAffine (i.ker ^ (0 + 1)).subscheme
-    rw [Nat.zero_add, pow_one]
-    exact IsAffine.of_isIso (inv i.toImage)
+    intro R _ S hS a
+    let u : (k : Nat) → R k := fun k =>
+      Nat.rec (motive := fun k => R k) a (fun k b => Classical.choose (hS k b)) k
+    exact ⟨⟨u, fun k => Classical.choose_spec (hS k (u k))⟩, rfl⟩
   | succ n ih =>
-    letI : IsAffine ((thickenings i.ker).obj n) := ih
-    let h : n ≤ n + 1 := Nat.le_succ n
-    let f := (thickenings i.ker).map (homOfLE h)
-    letI : IsClosedImmersion f := pow_inclusion_closed i.ker h
-    refine affine_of_square_zero f (pow_inclusion_surjective i.ker h) ?_
-    intro U
-    have hk : f.ker ^ 2 = ⊥ :=
-      pow_inclusion_kernel i.ker h 2 (by omega)
-    have eq := congrArg (fun J : ((thickenings i.ker).obj (n + 1)).IdealSheafData ↦ J.ideal U) hk
-    simpa using eq
+    intro R _ S hS a
+    let S' : InvRingSys (fun k => R (k + 1)) :=
+      { π := fun k => S.π (k + 1)
+        π_one := fun k => S.π_one (k + 1)
+        π_add := fun k => S.π_add (k + 1)
+        π_mul := fun k => S.π_mul (k + 1) }
+    obtain ⟨x', hx'⟩ := ih (fun k => R (k + 1)) S' (fun k b => hS (k + 1) b) a
+    refine ⟨⟨fun k => match k with
+      | 0 => S.π 0 (x'.val 0)
+      | k + 1 => x'.val k, fun k => ?_⟩, hx'⟩
+    cases k with
+    | zero => rfl
+    | succ k => exact x'.compat k
 
-theorem OMA.solution : type_of% @OMA.S_mo_504538.main := by
-  intro X Z i _ _
-  let D := thickenings i.ker
-  let A := D.op ⋙ Scheme.Γ
-  letI (n : ℕ) : IsAffine (D.obj n) := affine_thickenings i n
-  refine ⟨A, ?_, ?_⟩
-  · intro m n h
-    let f := D.map (homOfLE h)
-    letI : IsClosedImmersion f := pow_inclusion_closed i.ker h
-    change Function.Surjective f.appTop ∧ IsNilpotent (RingHom.ker f.appTop.hom)
-    refine ⟨(IsClosedImmersion.isAffine_surjective_of_isAffine f).2, n + 1, ?_⟩
-    have hk : f.ker ^ (n + 1) = ⊥ :=
-      pow_inclusion_kernel i.ker h (n + 1) (by
-        exact Nat.le_mul_of_pos_left _ (by omega))
-    rw [Ideal.zero_eq_bot]
-    let U : (D.obj n).affineOpens := ⟨⊤, isAffineOpen_top (D.obj n)⟩
-    have eq := congrArg (fun J : (D.obj n).IdealSheafData ↦ J.ideal U) hk
-    change (f.ker.ideal U) ^ (n + 1) = ⊥ at eq
-    rw [f.ker_apply] at eq
-    exact eq
-  · let e : D ≅ A.rightOp ⋙ Scheme.Spec :=
-      NatIso.ofComponents (fun n ↦
-        letI : IsAffine (D.obj n) := affine_thickenings i n
-        (D.obj n).isoSpec) (fun f ↦
-        Scheme.toSpecΓ_naturality (D.map f))
-    exact ⟨colim.mapIso (Functor.isoWhiskerRight (Functor.isoWhiskerRight e yoneda)
-      ((Functor.whiskeringLeft _ _ _).obj AffineScheme.forgetToScheme.op))⟩
+theorem part1 : Part1 := by
+  intro Obj H0 H1 _ CS P hP
+  have h1 : ∀ n F, HasFiltration CS P n F → ∀ x : H1 F, x = 0 := by
+    intro n F hF
+    induction hF with
+    | zero hPF => exact hP _ hPF
+    | succ hses hPK _ ih => exact CS.h1_exact hses (hP _ hPK) ih
+  exact ⟨h1, fun n K E Q h hK q => CS.h0_surj_of_h1_zero h (h1 n K hK) q⟩
+
+theorem part2 : Part2 := by
+  intro R _ S hS
+  refine ⟨fun n a => lift n R S hS a, fun x hx => invLim_ext fun n => hx n, ?_⟩
+  intro y hy
+  obtain ⟨l, hl⟩ := cauchy y hy
+  refine ⟨l, hl, fun l' hl' => invLim_ext fun n => ?_⟩
+  have a1 := hl n
+  have a2 := hl' n
+  unfold InKer proj invLimSub invLimAdd invLimNeg at a1 a2
+  rw [add_neg_eq_zero.mp a1, add_neg_eq_zero.mp a2]
+
+theorem part3 : Part3 := by
+  intro R _ S
+  have hpow : GradedKerMul S → ∀ k (t : InvLim S), InKer 0 t → InKer k (invLimPow t (k + 1)) := by
+    intro hG k t ht
+    induction k with
+    | zero =>
+      unfold InKer proj at ht ⊢
+      show 1 * t.val 0 = 0
+      rw [ht, mul_zero]
+    | succ k ih =>
+      have := hG k t (invLimPow t (k + 1)) ht ih
+      refine (inKer_iff ?_).mp this
+      show t.val (k + 1) * _ = _ * t.val (k + 1)
+      ring
+  refine ⟨hpow, fun n r g hg x hx => gen n r g hg x hx, ?_⟩
+  intro hG n t ht h2 h3 x
+  have hT := hpow hG n t ht
+  constructor
+  · intro hx
+    have hsg : StepwiseGen n 1 (fun _ => invLimPow t (n + 1)) := by
+      refine ⟨fun _ => hT, fun z hz => ?_, fun m z hz => ?_⟩
+      · obtain ⟨d, hd⟩ := h2 z hz
+        refine ⟨fun _ => d, (inKer_iff ?_).mpr hd⟩
+        simp [invLimSub, invLimAdd, invLimNeg, sum_val, invLimMul]
+      · obtain ⟨d, hd1, hd2⟩ := h3 m z hz
+        refine ⟨fun _ => d, fun _ => hd1, (inKer_iff ?_).mpr hd2⟩
+        simp [invLimSub, invLimAdd, invLimNeg, sum_val, invLimMul]
+    obtain ⟨c, hc⟩ := gen n 1 _ hsg x hx
+    refine ⟨c 0, invLim_ext fun j => ?_⟩
+    rw [hc, sum_val]
+    simp [invLimMul]
+  · rintro ⟨c, rfl⟩
+    unfold InKer proj at hT ⊢
+    show c.val n * (invLimPow t (n + 1)).val n = 0
+    rw [hT, mul_zero]
+
+theorem part4 : Part4 := by
+  intro R _ S hS hsq u
+  let πh : ∀ n, R (n + 1) →+* R n := fun n =>
+    { toFun := S.π n, map_one' := S.π_one n, map_mul' := S.π_mul n,
+      map_zero' := pi_zero n, map_add' := S.π_add n }
+  have hπ : ∀ n a, πh n a = S.π n a := fun _ _ => rfl
+  constructor
+  · rintro ⟨v, hv⟩
+    refine ⟨v.val 0, ?_⟩
+    have := congrArg (fun z : InvLim S => z.val 0) hv
+    exact this
+  · rintro ⟨v0, hv0⟩
+    have hunit : ∀ m, IsUnit (u.val m) := by
+      intro m
+      induction m with
+      | zero => exact isUnit_iff_exists_inv.mpr ⟨v0, hv0⟩
+      | succ m ih =>
+        obtain ⟨w, hw⟩ := hS m (ih.unit⁻¹ : (R m)ˣ)
+        have he : S.π m (u.val (m + 1) * w - 1) = 0 := by
+          rw [← hπ, map_sub, map_mul, map_one, hπ, hπ, u.compat, hw]
+          simp
+        have he2 := hsq m _ _ he he
+        refine isUnit_iff_exists_inv.mpr ⟨w * (1 - (u.val (m + 1) * w - 1)), ?_⟩
+        linear_combination -he2
+    refine ⟨⟨fun m => ((hunit m).unit⁻¹ : (R m)ˣ), fun m => ?_⟩, ?_⟩
+    · have h1 : u.val m * S.π m (((hunit (m + 1)).unit⁻¹ : (R (m + 1))ˣ) : R (m + 1)) = 1 := by
+        rw [← u.compat m, ← hπ, ← hπ, ← map_mul]
+        simp
+      have h2 : u.val m * (((hunit m).unit⁻¹ : (R m)ˣ) : R m) = 1 := by simp
+      calc S.π m (((hunit (m + 1)).unit⁻¹ : (R (m + 1))ˣ) : R (m + 1))
+          = ((hunit m).unit⁻¹ : (R m)ˣ) * (u.val m * S.π m _) := by
+            rw [← mul_assoc, mul_comm _ (u.val m), h2, one_mul]
+        _ = _ := by rw [h1, mul_one]
+    · refine invLim_ext fun m => ?_
+      show u.val m * _ = 1
+      simp
+
+end OMA.S_mo_504538
+
+theorem OMA.solution : type_of% @OMA.S_mo_504538.main :=
+  ⟨OMA.S_mo_504538.part1, OMA.S_mo_504538.part2, OMA.S_mo_504538.part3, OMA.S_mo_504538.part4⟩
