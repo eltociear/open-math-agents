@@ -1,299 +1,337 @@
 import OMAStatements.S_mo_314172
 import Mathlib
 
+namespace OMA.P_mo_314172
 open OMA.S_mo_314172
 
-namespace OMA.P_mo_314172
-
-lemma sum_eq (n : Nat) (f : Fin n → Int) : sumFinInt n f = ∑ i, f i := by
+theorem sumFinInt_eq (n : Nat) (f : Fin n → Int) : sumFinInt n f = ∑ i, f i := by
   induction n with
   | zero => simp [sumFinInt]
-  | succ n ih => rw [sumFinInt, Fin.sum_univ_castSucc, ih]; rfl
+  | succ n ih => rw [sumFinInt, ih, Fin.sum_univ_castSucc]; rfl
 
-lemma mul_eq {n : Nat} (A B : Matrix (Fin n) (Fin n) Int) : matMul A B = A * B := by
-  ext i j
-  simp [matMul, Matrix.mul_apply, sum_eq]
+theorem matMul_eq {m n k : Nat} (A : Fin m → Fin n → Int) (B : Fin n → Fin k → Int) :
+    matMul A B = ((Matrix.of A) * (Matrix.of B) : Matrix (Fin m) (Fin k) Int) := by
+  funext i j; simp [matMul, sumFinInt_eq, Matrix.mul_apply]
 
-lemma id_eq (n : Nat) : matId n = (1 : Matrix (Fin n) (Fin n) Int) := by
-  ext i j
-  simp [matId, Matrix.one_apply]
+theorem matId_eq (n : Nat) : matId n = (1 : Matrix (Fin n) (Fin n) Int) := by
+  funext i j; simp [matId, Matrix.one_apply]
 
-lemma isoRank {M N : FinMat} (h : FinMatIso M N) : M.rank = N.rank := h.choose
+theorem matTrace_eq (n : Nat) (A : Fin n → Fin n → Int) :
+    matTrace n A = Matrix.trace (Matrix.of A) := by
+  simp [matTrace, sumFinInt_eq, Matrix.trace]
 
-lemma isoTrace {M N : FinMat} (hh : FinMatIso M N) :
-    matTrace M.rank M.mat = matTrace N.rank N.mat := by
-  rcases M with ⟨m,A⟩
-  rcases N with ⟨n,B⟩
-  obtain ⟨h,P,Q,hPQ,hQP,hm⟩ := hh
-  change m = n at h
-  subst n
-  change matMul P Q = matId m at hPQ
-  change matMul Q P = matId m at hQP
-  change matMul P A = matMul B P at hm
-  let p : Matrix (Fin m) (Fin m) Int := P
-  let q : Matrix (Fin m) (Fin m) Int := Q
-  let a : Matrix (Fin m) (Fin m) Int := A
-  let b : Matrix (Fin m) (Fin m) Int := B
-  have hpq : p * q = 1 := (mul_eq p q).symm.trans (hPQ.trans (id_eq m))
-  have hqp : q * p = 1 := (mul_eq q p).symm.trans (hQP.trans (id_eq m))
-  have hab : p * a = b * p := (mul_eq p a).symm.trans (hm.trans (mul_eq b p))
-  simp only [matTrace, sum_eq]
-  change Matrix.trace a = Matrix.trace b
-  calc
-    _ = Matrix.trace (q * (p * a)) := by rw [← Matrix.mul_assoc, hqp, one_mul]
-    _ = Matrix.trace (q * (b * p)) := by rw [hab]
-    _ = _ := by rw [Matrix.trace_mul_cycle', ← Matrix.mul_assoc, hpq, one_mul]
+theorem trace_iso (M N : FinMat) (h : FinMatIso M N) :
+    M.rank = N.rank ∧ matTrace M.rank M.mat = matTrace N.rank N.mat := by
+  obtain ⟨r, A⟩ := M
+  obtain ⟨r', B⟩ := N
+  obtain ⟨h, P, Q, hPQ, hQP, hc⟩ := h
+  dsimp at h
+  subst h
+  refine ⟨rfl, ?_⟩
+  change matMul P Q = matId r at hPQ
+  change matMul Q P = matId r at hQP
+  change matMul P A = matMul B P at hc
+  change matTrace r A = matTrace r B
+  rw [matMul_eq, matId_eq] at hPQ hQP
+  rw [matMul_eq, matMul_eq] at hc
+  rw [matTrace_eq, matTrace_eq]
+  have h3 : Matrix.of A = Matrix.of Q * (Matrix.of B * Matrix.of P) := by
+    rw [← hc, ← Matrix.mul_assoc, hQP, Matrix.one_mul]
+  rw [h3, Matrix.trace_mul_comm, Matrix.mul_assoc, hPQ, Matrix.mul_one]
 
-lemma blockTrace {n m : Nat} (A : Fin n → Fin n → Int) (U : Fin n → Fin m → Int)
-    (B : Fin m → Fin m → Int) :
-    matTrace (n+m) (matBlockTri A U B) = matTrace n A + matTrace m B := by
-  simp only [matTrace, sum_eq, Fin.sum_univ_add]
+theorem trace_tri {n m : Nat} (A : Fin n → Fin n → Int) (U : Fin n → Fin m → Int)
+    (C : Fin m → Fin m → Int) :
+    matTrace (n + m) (matBlockTri A U C) = matTrace n A + matTrace m C := by
+  simp only [matTrace, sumFinInt_eq]
+  rw [Fin.sum_univ_add]
   congr 1
   · apply Finset.sum_congr rfl
     intro i _
-    simp [matBlockTri, i.isLt]
+    simp [matBlockTri]
   · apply Finset.sum_congr rfl
     intro i _
-    have h : ¬(Fin.natAdd n i).val < n := by simp
-    simp [matBlockTri, h]
+    simp [matBlockTri]
 
-lemma invariantsIso (X Y : AutoCW) (h : AutoCWIso X Y) (k : Nat) :
-    eulerCharAux k X = eulerCharAux k Y ∧ lefschetzAux k X = lefschetzAux k Y := by
+def gAux (w : FinMat → Int) : Nat → AutoCW → Int
+  | _, [] => 0
+  | k, M :: rest => altSign k * w M + gAux w (k + 1) rest
+
+theorem euler_eq (k : Nat) (X : AutoCW) :
+    eulerCharAux k X = gAux (fun M => Int.ofNat M.rank) k X := by
+  induction X generalizing k with
+  | nil => rfl
+  | cons M r ih => simp [eulerCharAux, gAux, ih]
+
+theorem lef_eq (k : Nat) (X : AutoCW) :
+    lefschetzAux k X = gAux (fun M => matTrace M.rank M.mat) k X := by
+  induction X generalizing k with
+  | nil => rfl
+  | cons M r ih => simp [lefschetzAux, gAux, ih]
+
+structure Good (w : FinMat → Int) : Prop where
+  iso : ∀ M N, FinMatIso M N → w M = w N
+  tri : ∀ (M N : FinMat) (U : Fin M.rank → Fin N.rank → Int),
+    w ⟨M.rank + N.rank, matBlockTri M.mat U N.mat⟩ = w M + w N
+
+theorem goodR : Good (fun M => Int.ofNat M.rank) where
+  iso := fun M N h => by
+    have := (trace_iso M N h).1
+    simp [this]
+  tri := fun M N U => by simp
+
+theorem goodT : Good (fun M => matTrace M.rank M.mat) where
+  iso := fun M N h => by
+    obtain ⟨r, A⟩ := M
+    obtain ⟨r', B⟩ := N
+    obtain ⟨h1, h2⟩ := trace_iso _ _ h
+    dsimp at h1
+    subst h1
+    exact h2
+  tri := fun M N U => trace_tri _ _ _
+
+theorem gAux_iso {w : FinMat → Int} (hw : Good w) (X Y : AutoCW) (k : Nat)
+    (h : AutoCWIso X Y) : gAux w k X = gAux w k Y := by
   induction X generalizing Y k with
-  | nil => cases Y <;> simp_all [AutoCWIso]
-  | cons M X ih =>
+  | nil =>
     cases Y with
-    | nil => exact False.elim h
-    | cons N Y =>
-      obtain ⟨hi,ht⟩ := h
-      obtain ⟨hr,hs⟩ := ih Y ht (k+1)
-      simp [eulerCharAux, lefschetzAux, isoRank hi, isoTrace hi, hr, hs]
+    | nil => rfl
+    | cons N Ys => simp [AutoCWIso] at h
+  | cons M Xs ih =>
+    cases Y with
+    | nil => simp [AutoCWIso] at h
+    | cons N Ys =>
+      simp only [AutoCWIso] at h
+      simp only [gAux, hw.iso M N h.1, ih Ys (k + 1) h.2]
 
-lemma invariantsAdd (X Y : AutoCW) (k : Nat) :
-    eulerCharAux k (autoCWAdd X Y) = eulerCharAux k X + eulerCharAux k Y ∧
-    lefschetzAux k (autoCWAdd X Y) = lefschetzAux k X + lefschetzAux k Y := by
+theorem gAux_add {w : FinMat → Int} (hw : Good w) (X Y : AutoCW) (k : Nat) :
+    gAux w k (autoCWAdd X Y) = gAux w k X + gAux w k Y := by
   induction X generalizing Y k with
-  | nil => simp [autoCWAdd, eulerCharAux, lefschetzAux]
-  | cons M X ih =>
+  | nil => simp [autoCWAdd, gAux]
+  | cons M Xs ih =>
     cases Y with
-    | nil => simp [autoCWAdd, eulerCharAux, lefschetzAux]
-    | cons N Y =>
-      obtain ⟨hr,hs⟩ := ih Y (k+1)
-      simp [autoCWAdd, eulerCharAux, lefschetzAux, finMatAdd, matBlockDiag, blockTrace, hr, hs] <;> constructor <;> ring
+    | nil => simp [autoCWAdd, gAux]
+    | cons N Ys =>
+      have h3 := hw.tri M N (fun _ _ => 0)
+      simp only [autoCWAdd, gAux, ih Ys (k + 1), finMatAdd, matBlockDiag, h3]
+      ring
 
-lemma invariantsCof (X Y Z : AutoCW) (h : AutoCWCofiber X Y Z) (k : Nat) :
-    eulerCharAux k Y = eulerCharAux k X + eulerCharAux k Z ∧
-    lefschetzAux k Y = lefschetzAux k X + lefschetzAux k Z := by
-  induction X generalizing Y Z k with
-  | nil => cases Y <;> cases Z <;> simp_all [AutoCWCofiber, eulerCharAux, lefschetzAux]
-  | cons M X ih =>
-    cases Y with
-    | nil => exact False.elim h
-    | cons E Y =>
-      cases Z with
-      | nil => exact False.elim h
-      | cons N Z =>
-        obtain ⟨⟨U,hi⟩,ht⟩ := h
-        obtain ⟨hr,hs⟩ := ih Y Z ht (k+1)
-        have hi' := isoTrace hi
-        have hr' := isoRank hi
-        change E.rank = M.rank + N.rank at hr'
-        constructor <;> simp only [eulerCharAux, lefschetzAux, hr, hs, hi', hr', Int.ofNat_eq_natCast, Int.natCast_add, blockTrace] <;> ring
+theorem gAux_cof {w : FinMat → Int} (hw : Good w) (A B C : AutoCW) (k : Nat)
+    (h : AutoCWCofiber A B C) : gAux w k B = gAux w k A + gAux w k C := by
+  induction A generalizing B C k with
+  | nil =>
+    cases B with
+    | nil =>
+      cases C with
+      | nil => simp [gAux]
+      | cons N Cs => simp [AutoCWCofiber] at h
+    | cons E Bs => cases C <;> simp [AutoCWCofiber] at h
+  | cons M As ih =>
+    cases B with
+    | nil => cases C <;> simp [AutoCWCofiber] at h
+    | cons E Bs =>
+      cases C with
+      | nil => simp [AutoCWCofiber] at h
+      | cons N Cs =>
+        simp only [AutoCWCofiber] at h
+        obtain ⟨⟨U, hU⟩, h2⟩ := h
+        simp only [gAux, ih Bs Cs (k + 1) h2, hw.iso _ _ hU, hw.tri]
+        ring
 
-def signedSum (f : AutoCW → Int) (xs : List (Bool × AutoCW)) : Int :=
-  (xs.map (fun x => if x.1 then f x.2 else -f x.2)).sum
+def lw (w : FinMat → Int) : List (Bool × AutoCW) → Int
+  | [] => 0
+  | p :: r => (if p.1 then gAux w 0 p.2 else - gAux w 0 p.2) + lw w r
 
-lemma signedAppend (f : AutoCW → Int) (x y : List (Bool × AutoCW)) :
-    signedSum f (x ++ y) = signedSum f x + signedSum f y := by
-  simp [signedSum]
+theorem lw_append (w : FinMat → Int) (a b : List (Bool × AutoCW)) :
+    lw w (a ++ b) = lw w a + lw w b := by
+  induction a with
+  | nil => simp [lw]
+  | cons p r ih => simp only [List.cons_append, lw, ih]; ring
 
-lemma respects (f : AutoCW → Int)
-    (hi : ∀ X Y, AutoCWIso X Y → f X = f Y)
-    (ha : ∀ X Y, f (autoCWAdd X Y) = f X + f Y)
-    (hc : ∀ X Y Z, AutoCWCofiber X Y Z → f Y = f X + f Z)
-    {x y} (h : K0Rel x y) : signedSum f x = signedSum f y := by
+theorem lw_rel {w : FinMat → Int} (hw : Good w) {a b : List (Bool × AutoCW)}
+    (h : K0Rel a b) : lw w a = lw w b := by
   induction h with
-  | cancel_tf X => simp [signedSum]
-  | cancel_ft X => simp [signedSum]
-  | comm a b => simp [signedAppend, add_comm]
-  | congr_left c a b h ih => simp [signedAppend, ih]
-  | congr_right a b c h ih => simp [signedAppend, ih]
-  | iso X Y h => simp [signedSum, hi X Y h]
-  | coprod X Y => simp [signedSum, ha]
-  | cofiber A B C h => simp [signedSum, hc A B C h]
+  | cancel_tf X => simp [lw]
+  | cancel_ft X => simp [lw]
+  | comm a b => rw [lw_append, lw_append, add_comm]
+  | congr_left c a b _ ih => rw [lw_append, lw_append, ih]
+  | congr_right a b c _ ih => rw [lw_append, lw_append, ih]
+  | iso X Y h => simp [lw, gAux_iso hw X Y 0 h]
+  | coprod X Y => simp [lw, gAux_add hw X Y 0]
+  | cofiber A B C h => simp [lw, gAux_cof hw A B C 0 h]
 
-def qmap (f : AutoCW → Int)
-    (hi : ∀ X Y, AutoCWIso X Y → f X = f Y)
-    (ha : ∀ X Y, f (autoCWAdd X Y) = f X + f Y)
-    (hc : ∀ X Y Z, AutoCWCofiber X Y Z → f Y = f X + f Z) : K0AutoCW → Int :=
-  Quot.lift (signedSum f) (fun _ _ h => respects f hi ha hc h)
-
-def ev : K0AutoCW → Int :=
-  qmap eulerChar (fun X Y h => (invariantsIso X Y h 0).1)
-    (fun X Y => (invariantsAdd X Y 0).1) (fun X Y Z h => (invariantsCof X Y Z h 0).1)
-
-def lefs : K0AutoCW → Int :=
-  qmap lefschetzNum (fun X Y h => (invariantsIso X Y h 0).2)
-    (fun X Y => (invariantsAdd X Y 0).2) (fun X Y Z h => (invariantsCof X Y Z h 0).2)
-
-def plusK (x y : K0AutoCW) : K0AutoCW :=
-  Quot.liftOn₂ x y (fun a b => Quot.mk K0Rel (a ++ b))
-    (fun a b c h => Quot.sound (K0Rel.congr_left a b c h))
-    (fun a b c h => Quot.sound (K0Rel.congr_right a b c h))
-
-lemma evAdd (a b : K0AutoCW) : ev (plusK a b) = ev a + ev b := by
-  unfold K0AutoCW at a b
-  induction a, b using Quot.induction_on₂
-  exact signedAppend _ _ _
-
-lemma lefsAdd (a b : K0AutoCW) : lefs (plusK a b) = lefs a + lefs b := by
-  unfold K0AutoCW at a b
-  induction a, b using Quot.induction_on₂
-  exact signedAppend _ _ _
-
-lemma idAuto (n : Nat) : IsAutoCW [⟨n, matId n⟩] := by
-  intro M h
-  simp at h
-  subst M
-  let M : Matrix (Fin n) (Fin n) Int := matId n
-  have hm : M = 1 := id_eq n
-  have hmul : M * M = M := by rw [hm, one_mul]
-  have hh := (mul_eq M M).trans hmul
-  exact ⟨matId n, hh, hh⟩
-
-lemma swapSquare : matMul swapMat2 swapMat2 = matId 2 := by
-  funext i j
-  fin_cases i <;> fin_cases j <;> decide
-
-def terms (z : Int) (X : AutoCW) : List (Bool × AutoCW) :=
-  match z with
-  | .ofNat n => List.replicate n (true,X)
-  | .negSucc n => List.replicate (n+1) (false,X)
-
-lemma signedTerms (f : AutoCW → Int) (z : Int) (X : AutoCW) :
-    signedSum f (terms z X) = z * f X := by
-  cases z <;> simp [signedSum, terms, nsmul_eq_mul, Int.negSucc_eq] <;> ring
-
-lemma addMap (φ : K0AutoCW → Int) (h : ∀ a b, φ (plusK a b) = φ a + φ b)
-    (xs : List (Bool × AutoCW)) :
-    φ (Quot.mk K0Rel xs) = signedSum (fun X => φ (k0Class X)) xs := by
-  have hz : φ (Quot.mk K0Rel []) = 0 := by
-    have := h (Quot.mk K0Rel []) (Quot.mk K0Rel [])
-    change φ (Quot.mk K0Rel []) = φ (Quot.mk K0Rel []) + φ (Quot.mk K0Rel []) at this
-    omega
-  have hn (X : AutoCW) : φ (Quot.mk K0Rel [(false,X)]) = -φ (k0Class X) := by
-    have hh := h (k0Class X) (Quot.mk K0Rel [(false,X)])
-    change φ (Quot.mk K0Rel [(true,X),(false,X)]) = _ at hh
-    rw [Quot.sound (K0Rel.cancel_tf X), hz] at hh
-    omega
-  induction xs with
-  | nil => exact hz
-  | cons x xs ih =>
-    have hh := h (Quot.mk K0Rel [x]) (Quot.mk K0Rel xs)
-    change φ (Quot.mk K0Rel (x::xs)) = _ at hh
-    rw [hh, ih]
-    rcases x with ⟨b,X⟩
-    cases b <;> simp [signedSum, hn, k0Class]
-
-lemma noInject : ¬ ∃ φ : K0AutoCW → Int,
-    (∀ a b, φ (plusK a b) = φ a + φ b) ∧ (∀ a b, φ a = φ b → a = b) := by
-  rintro ⟨φ,ha,hi⟩
-  let a := φ (k0Class cwPt)
-  let b := φ (k0Class cwTwoSwap)
-  have heq : Quot.mk K0Rel (terms b cwPt) = Quot.mk K0Rel (terms a cwTwoSwap) := by
-    apply hi
-    rw [addMap φ ha, addMap φ ha, signedTerms, signedTerms]
-    exact mul_comm b a
-  have hL := congrArg lefs heq
-  have hE := congrArg ev heq
-  change signedSum lefschetzNum (terms b cwPt) = signedSum lefschetzNum (terms a cwTwoSwap) at hL
-  change signedSum eulerChar (terms b cwPt) = signedSum eulerChar (terms a cwTwoSwap) at hE
-  rw [signedTerms, signedTerms] at hL hE
-  have h1 : lefschetzNum cwPt = 1 := by decide
-  have h2 : lefschetzNum cwTwoSwap = 0 := by decide
-  have h3 : eulerChar cwPt = 1 := by decide
-  have h4 : eulerChar cwTwoSwap = 2 := by decide
-  rw [h1,h2] at hL
-  rw [h3,h4] at hE
-  have az : a = 0 := by omega
-  have hz := addMap φ ha []
-  change φ (Quot.mk K0Rel []) = 0 at hz
-  have hp : k0Class cwPt = Quot.mk K0Rel [] := hi _ _ (az.trans hz.symm)
-  have hh := congrArg ev hp
-  change signedSum eulerChar [(true,cwPt)] = 0 at hh
-  simp [signedSum, h3] at hh
-
-lemma posetBij (n : Nat) (le : Fin n → Fin n → Bool)
-    (hd : ∀ i, le i i = true) (hu : ∀ i j, le i j = true → i.val ≤ j.val) :
-    Function.Injective (posetIncidenceEval n le) ∧ Function.Surjective (posetIncidenceEval n le) := by
+theorem lw_rep (w : FinMat → Int) (n : Nat) (s : Bool) (X : AutoCW) :
+    lw w (List.replicate n (s, X)) = (n : Int) * (if s then gAux w 0 X else - gAux w 0 X) := by
   induction n with
-  | zero =>
-    constructor
-    · intro a b _
-      funext i
-      exact Fin.elim0 i
-    · intro v
-      exact ⟨v, funext fun i => Fin.elim0 i⟩
-  | succ n ih =>
-    let l (i j : Fin n) := le i.castSucc j.castSucc
-    have ⟨hinj,hsur⟩ := ih l (fun i => hd i.castSucc) (fun i j h => hu _ _ h)
-    have hn (j : Fin n) : le (Fin.last n) j.castSucc = false := by
-      cases h : le (Fin.last n) j.castSucc
-      · rfl
-      · have := hu _ _ h
-        simp at this
+  | zero => simp [lw]
+  | succ n ih => simp only [List.replicate_succ, lw, ih]; push_cast; ring
+
+def evK : K0AutoCW → Int := Quot.lift (lw (fun M => Int.ofNat M.rank)) (fun _ _ h => lw_rel goodR h)
+def lK : K0AutoCW → Int :=
+  Quot.lift (lw (fun M => matTrace M.rank M.mat)) (fun _ _ h => lw_rel goodT h)
+def addK : K0AutoCW → K0AutoCW → K0AutoCW :=
+  Quot.map₂ (fun a b => a ++ b) (fun a _ _ h => K0Rel.congr_left a _ _ h)
+    (fun _ _ b h => K0Rel.congr_right _ _ b h)
+
+theorem evK_add (a b : K0AutoCW) : evK (addK a b) = evK a + evK b := by
+  induction a using Quot.ind
+  induction b using Quot.ind
+  exact lw_append _ _ _
+
+theorem lK_add (a b : K0AutoCW) : lK (addK a b) = lK a + lK b := by
+  induction a using Quot.ind
+  induction b using Quot.ind
+  exact lw_append _ _ _
+
+theorem evK_class (X : AutoCW) : evK (k0Class X) = eulerChar X := by
+  change lw _ [(true, X)] = _
+  simp [lw, eulerChar, euler_eq]
+
+theorem lK_class (X : AutoCW) : lK (k0Class X) = lefschetzNum X := by
+  change lw _ [(true, X)] = _
+  simp [lw, lefschetzNum, lef_eq]
+
+theorem abs_help (q x : Int) :
+    (q.natAbs : Int) * (if decide (0 ≤ q) = true then x else -x) = q * x := by
+  rcases le_or_gt 0 q with h | h
+  · simp [h, abs_of_nonneg h]
+  · have h' : ¬ (0 ≤ q) := not_le.mpr h
+    simp [h', abs_of_neg h]
+
+theorem e1 : eulerChar cwPt = 1 := by decide
+theorem e2 : eulerChar cwTwoSwap = 2 := by decide
+theorem e3 : eulerChar cwTwoId = 2 := by decide
+theorem l1 : lefschetzNum cwPt = 1 := by decide
+theorem l2 : lefschetzNum cwTwoSwap = 0 := by decide
+theorem l3 : lefschetzNum cwTwoId = 2 := by decide
+
+theorem noInj : ¬ ∃ φ : K0AutoCW → Int,
+    (∀ a b, φ (addK a b) = φ a + φ b) ∧ (∀ a b, φ a = φ b → a = b) := by
+  rintro ⟨φ, hadd, hinj⟩
+  have hz : φ (Quot.mk K0Rel []) = 0 := by
+    have := hadd (Quot.mk K0Rel []) (Quot.mk K0Rel [])
+    change φ (Quot.mk K0Rel []) = _ at this
+    linarith
+  have hneg : ∀ X : AutoCW, φ (Quot.mk K0Rel [(false, X)]) = - φ (Quot.mk K0Rel [(true, X)]) := by
+    intro X
+    have h1 := hadd (Quot.mk K0Rel [(true, X)]) (Quot.mk K0Rel [(false, X)])
+    have h2 : addK (Quot.mk K0Rel [(true, X)]) (Quot.mk K0Rel [(false, X)]) = Quot.mk K0Rel [] :=
+      Quot.sound (K0Rel.cancel_tf X)
+    rw [h2, hz] at h1
+    linarith
+  have hs : ∀ (s : Bool) (X : AutoCW), φ (Quot.mk K0Rel [(s, X)]) =
+      if s = true then φ (Quot.mk K0Rel [(true, X)]) else - φ (Quot.mk K0Rel [(true, X)]) := by
+    intro s X
+    cases s
+    · simp [hneg]
+    · simp
+  have hrep : ∀ (n : Nat) (s : Bool) (X : AutoCW),
+      φ (Quot.mk K0Rel (List.replicate n (s, X))) = (n : Int) * φ (Quot.mk K0Rel [(s, X)]) := by
+    intro n s X
+    induction n with
+    | zero => simpa using hz
+    | succ n ih =>
+      have h1 := hadd (Quot.mk K0Rel [(s, X)]) (Quot.mk K0Rel (List.replicate n (s, X)))
+      change φ (Quot.mk K0Rel (List.replicate (n + 1) (s, X))) = _ at h1
+      rw [h1, ih]; push_cast; ring
+  obtain ⟨p, hp⟩ : ∃ p, φ (Quot.mk K0Rel [(true, cwPt)]) = p := ⟨_, rfl⟩
+  obtain ⟨q, hq⟩ : ∃ q, φ (Quot.mk K0Rel [(true, cwTwoSwap)]) = q := ⟨_, rfl⟩
+  have hA : φ (Quot.mk K0Rel (List.replicate q.natAbs (decide (0 ≤ q), cwPt))) = q * p := by
+    rw [hrep, hs (decide (0 ≤ q)) cwPt, hp, abs_help]
+  have hB : φ (Quot.mk K0Rel (List.replicate p.natAbs (decide (0 ≤ p), cwTwoSwap))) = p * q := by
+    rw [hrep, hs (decide (0 ≤ p)) cwTwoSwap, hq, abs_help]
+  have hAB : Quot.mk K0Rel (List.replicate q.natAbs (decide (0 ≤ q), cwPt)) =
+      Quot.mk K0Rel (List.replicate p.natAbs (decide (0 ≤ p), cwTwoSwap)) := by
+    apply hinj
+    rw [hA, hB]; ring
+  have hL : lw (fun M => matTrace M.rank M.mat) (List.replicate q.natAbs (decide (0 ≤ q), cwPt)) =
+      lw (fun M => matTrace M.rank M.mat) (List.replicate p.natAbs (decide (0 ≤ p), cwTwoSwap)) :=
+    congrArg lK hAB
+  rw [lw_rep, lw_rep, abs_help, abs_help, ← lef_eq, ← lef_eq] at hL
+  change q * lefschetzNum cwPt = p * lefschetzNum cwTwoSwap at hL
+  rw [l1, l2] at hL
+  have hE : lw (fun M => Int.ofNat M.rank) (List.replicate q.natAbs (decide (0 ≤ q), cwPt)) =
+      lw (fun M => Int.ofNat M.rank) (List.replicate p.natAbs (decide (0 ≤ p), cwTwoSwap)) :=
+    congrArg evK hAB
+  rw [lw_rep, lw_rep, abs_help, abs_help, ← euler_eq, ← euler_eq] at hE
+  change q * eulerChar cwPt = p * eulerChar cwTwoSwap at hE
+  rw [e1, e2] at hE
+  have hp0 : p = 0 := by linarith
+  have h5 : Quot.mk K0Rel [(true, cwPt)] = Quot.mk K0Rel [] := by
+    apply hinj
+    rw [hp, hp0, hz]
+  have h6 : evK (k0Class cwPt) = evK (Quot.mk K0Rel []) := congrArg evK h5
+  rw [evK_class, e1] at h6
+  have h7 : evK (Quot.mk K0Rel []) = 0 := rfl
+  rw [h7] at h6
+  exact one_ne_zero h6
+
+theorem part3 (n : Nat) (le : Fin n → Fin n → Bool) (h1 : ∀ i, le i i = true)
+    (h2 : ∀ i j, le i j = true → i.val ≤ j.val) :
+    (∀ c1 c2 : Fin n → Int,
+      posetIncidenceEval n le c1 = posetIncidenceEval n le c2 → c1 = c2) ∧
+    (∀ v : Fin n → Int, ∃ c : Fin n → Int, posetIncidenceEval n le c = v) := by
+  let M : Matrix (Fin n) (Fin n) ℤ := Matrix.of fun i j => if le i j then 1 else 0
+  have hev : ∀ c, posetIncidenceEval n le c = Matrix.vecMul c M := by
+    intro c
+    funext j
+    simp only [posetIncidenceEval, sumFinInt_eq, Matrix.vecMul, dotProduct, M, Matrix.of_apply]
+    apply Finset.sum_congr rfl
+    intro i _
+    split_ifs <;> simp
+  have hdet : M.det = 1 := by
+    have ht : M.BlockTriangular id := by
+      intro i j hij
+      simp only [M, Matrix.of_apply]
+      have h3 : le i j ≠ true := fun h => by
+        have h4 := h2 i j h
+        have h5 := Fin.lt_def.mp hij
+        simp only [id] at h5
         omega
-    have hrest (c : Fin (n+1) → Int) (j : Fin n) :
-        posetIncidenceEval (n+1) le c j.castSucc = posetIncidenceEval n l (fun i => c i.castSucc) j := by
-      simp [posetIncidenceEval, sum_eq, Fin.sum_univ_castSucc, l, hn]
-    have hlast (c : Fin (n+1) → Int) :
-        posetIncidenceEval (n+1) le c (Fin.last n) =
-          (∑ i : Fin n, if le i.castSucc (Fin.last n) then c i.castSucc else 0) + c (Fin.last n) := by
-      simp [posetIncidenceEval, sum_eq, Fin.sum_univ_castSucc, hd]
-    constructor
-    · intro a b h
-      have hr : (fun i : Fin n => a i.castSucc) = (fun i : Fin n => b i.castSucc) := by
-        apply hinj
-        funext j
-        rw [← hrest, ← hrest, h]
-      have he := congrFun h (Fin.last n)
-      rw [hlast, hlast] at he
-      have hh (i : Fin n) := congrFun hr i
-      simp_rw [hh] at he
-      funext j
-      refine Fin.lastCases ?_ (fun i => hh i) j
-      omega
-    · intro v
-      obtain ⟨c,hc⟩ := hsur (fun i => v i.castSucc)
-      let z := v (Fin.last n) - ∑ i : Fin n, if le i.castSucc (Fin.last n) then c i else 0
-      refine ⟨Fin.snoc c z, ?_⟩
-      funext j
-      refine Fin.lastCases ?_ (fun i => ?_) j
-      · rw [hlast]
-        simp [z]
-      · rw [hrest]
-        simpa using congrFun hc i
+      simp [h3]
+    rw [Matrix.det_of_isUpperTriangular ht]
+    simp [M, h1]
+  have hu : IsUnit M.det := by rw [hdet]; exact isUnit_one
+  constructor
+  · intro c1 c2 h
+    rw [hev, hev] at h
+    have h3 := congrArg (fun v => Matrix.vecMul v M⁻¹) h
+    simpa [Matrix.vecMul_vecMul, Matrix.mul_nonsing_inv _ hu] using h3
+  · intro v
+    refine ⟨Matrix.vecMul v M⁻¹, ?_⟩
+    rw [hev, Matrix.vecMul_vecMul, Matrix.nonsing_inv_mul _ hu, Matrix.vecMul_one]
+
+theorem inv1 : IsAutoCW cwPt := by
+  intro M hM
+  simp only [cwPt, List.mem_singleton] at hM
+  subst hM
+  exact ⟨matId 1, by decide, by decide⟩
+
+theorem inv2 : IsAutoCW cwTwoId := by
+  intro M hM
+  simp only [cwTwoId, List.mem_singleton] at hM
+  subst hM
+  exact ⟨matId 2, by decide, by decide⟩
+
+theorem inv3 : IsAutoCW cwTwoSwap := by
+  intro M hM
+  simp only [cwTwoSwap, List.mem_singleton] at hM
+  subst hM
+  exact ⟨swapMat2, by decide, by decide⟩
 
 end OMA.P_mo_314172
 
-open OMA.P_mo_314172
-
+open OMA.S_mo_314172 OMA.P_mo_314172 in
+/-- Euler characteristic and Lefschetz number descend to the Grothendieck quotient by induction on the relations (trace is conjugation-invariant and additive on block-triangular matrices); independence of (ev, L) on a point and the swap kills any injective additive map to the integers; the incidence matrix is unitriangular. -/
 theorem OMA.solution : type_of% @OMA.S_mo_314172.main := by
-  refine ⟨⟨idAuto 1, idAuto 2, ?_, swapSquare⟩, ?_, ?_⟩
-  · intro M h
-    simp [cwTwoSwap] at h
-    subst M
-    exact ⟨swapMat2, swapSquare, swapSquare⟩
-  · have hne : k0Class cwTwoId ≠ k0Class cwTwoSwap := by
-      intro h
-      have hh := congrArg lefs h
-      change (2 : Int) = 0 at hh
-      omega
-    refine ⟨ev, lefs, plusK, fun x y => rfl, ?_, ?_, evAdd, lefsAdd, ?_, hne, ?_, noInject⟩
-    · intro X
-      simp [ev, qmap, k0Class, signedSum]
-    · intro X
-      simp [lefs, qmap, k0Class, signedSum]
-    · rfl
-    · exact fun h => hne (h _ _ rfl)
-  · exact posetBij
+  refine ⟨⟨inv1, inv2, inv3, by decide⟩, ⟨evK, lK, addK, fun _ _ => rfl, evK_class, lK_class,
+    evK_add, lK_add, ?_, ?_, ?_, noInj⟩, part3⟩
+  · rw [evK_class, evK_class, e3, e2]
+  · intro h
+    have := congrArg lK h
+    rw [lK_class, lK_class, l3, l2] at this
+    exact absurd this (by decide)
+  · intro h
+    have h1 := h (k0Class cwTwoId) (k0Class cwTwoSwap) (by rw [evK_class, evK_class, e3, e2])
+    have := congrArg lK h1
+    rw [lK_class, lK_class, l3, l2] at this
+    exact absurd this (by decide)
