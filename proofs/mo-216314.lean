@@ -1,306 +1,221 @@
 import OMAStatements.S_mo_216314
-import Mathlib
 
-namespace OMA.S_mo_216314
+namespace OMA.P_mo_216314
+open OMA.S_mo_216314
 
-open Set TopologicalSpace Topology Function Cardinal Order
+universe u
 
-universe u v
+lemma isOpen_const (X : TopSpace.{u}) (P : Prop) : X.IsOpen (fun _ => P) := by
+  by_cases hP : P
+  · have e : (fun _ : X.carrier => P) = fun _ => True := funext fun _ => propext ⟨fun _ => trivial, fun _ => hP⟩
+    rw [e]; exact X.isOpen_univ
+  · have h := X.isOpen_sUnion (fun _ => False) (fun _ h => h.elim)
+    have e : (fun x : X.carrier => ∃ U : X.carrier → Prop, False ∧ U x) = fun _ => P :=
+      funext fun _ => propext ⟨fun ⟨_, h, _⟩ => h.elim, fun h => (hP h).elim⟩
+    rw [e] at h; exact h
 
-private abbrev CountableOrdinals := ↥(Iio (Ordinal.omega (1 : Ordinal.{u})))
+/-- Adjoin a generic point `none` whose only neighbourhood is everything. -/
+def ext (X : TopSpace.{u}) : TopSpace.{u} where
+  carrier := Option X.carrier
+  IsOpen V := (∀ y, V y) ∨ (¬ V none ∧ X.IsOpen (fun x => V (some x)))
+  isOpen_univ := Or.inl fun _ => trivial
+  isOpen_inter U V hU hV := by
+    rcases hU with hU | ⟨hU1, hU2⟩
+    · rcases hV with hV | ⟨hV1, hV2⟩
+      · exact Or.inl fun y => ⟨hU y, hV y⟩
+      · right
+        refine ⟨fun h => hV1 h.2, ?_⟩
+        have e : (fun x => U (some x) ∧ V (some x)) = (fun x => V (some x)) :=
+          funext fun x => propext ⟨And.right, fun h => ⟨hU _, h⟩⟩
+        rw [e]; exact hV2
+    · right
+      refine ⟨fun h => hU1 h.1, ?_⟩
+      rcases hV with hV | ⟨hV1, hV2⟩
+      · have e : (fun x => U (some x) ∧ V (some x)) = (fun x => U (some x)) :=
+          funext fun x => propext ⟨And.left, fun h => ⟨h, hV _⟩⟩
+        rw [e]; exact hU2
+      · exact X.isOpen_inter _ _ hU2 hV2
+  isOpen_sUnion F hF := by
+    by_cases hall : ∃ U, F U ∧ ∀ y, U y
+    · obtain ⟨U, hU, hU'⟩ := hall
+      exact Or.inl fun y => ⟨U, hU, hU' y⟩
+    · have hF' : ∀ U, F U → ¬ U none ∧ X.IsOpen (fun x => U (some x)) := by
+        intro U hU
+        rcases hF U hU with h | h
+        · exact (hall ⟨U, hU, h⟩).elim
+        · exact h
+      right
+      refine ⟨fun ⟨U, hU, h⟩ => (hF' U hU).1 h, ?_⟩
+      have h := X.isOpen_sUnion (fun W => ∃ U, F U ∧ W = fun x => U (some x))
+        (fun W ⟨U, hU, e⟩ => e ▸ (hF' U hU).2)
+      have e : (fun x => ∃ W, (∃ U, F U ∧ W = fun x => U (some x)) ∧ W x) =
+          (fun x => ∃ U, F U ∧ U (some x)) := by
+        funext x
+        apply propext
+        constructor
+        · rintro ⟨W, ⟨U, hU, rfl⟩, hx⟩; exact ⟨U, hU, hx⟩
+        · rintro ⟨U, hU, hx⟩; exact ⟨_, ⟨U, hU, rfl⟩, hx⟩
+      rw [e] at h; exact h
 
-private theorem countableOrdinals_not_isDSpace : ¬ IsDSpace CountableOrdinals.{u} := by
-  let X := CountableOrdinals.{u}
-  intro hD
-  let N (x : X) : Opens X :=
-    ⟨Subtype.val ⁻¹' Iio (succ x.val), isOpen_Iio.preimage continuous_subtype_val⟩
-  obtain ⟨D, hClosed, hDiscrete, hCover⟩ :=
-    hD N (fun x => lt_succ x.val)
-  have hUnbounded (x : X) : ∃ d ∈ D, x < d := by
-    let next : X := ⟨succ x.val, (isSuccLimit_omega 1).succ_lt x.property⟩
-    obtain ⟨d, hd, hnext⟩ := hCover next
-    change succ x.val < succ d.val at hnext
-    have hle : succ x.val ≤ d.val := lt_succ_iff.mp hnext
-    exact ⟨d, hd, (lt_succ x.val).trans_le hle⟩
-  have hInfinite : D.Infinite := by
-    letI : Nonempty X := ⟨⟨0, Ordinal.omega_pos 1⟩⟩
-    intro hFinite
-    obtain ⟨b, hb⟩ := hFinite.bddAbove
-    obtain ⟨d, hd, hbd⟩ := hUnbounded b
-    exact (not_lt_of_ge (hb hd)) hbd
-  let seq := hInfinite.natEmbedding D
-  let f (n : ℕ) : X := (seq n).val
-  have hf : Injective f := Subtype.val_injective.comp seq.injective
-  let b : Ordinal.{u} := ⨆ n, (f n).val
-  have hCard (n : ℕ) : (f n).val.card ≤ ℵ₀ :=
-    lt_aleph_one_iff.mp (lt_omega_iff_card_lt.mp (f n).property)
-  have hbCard : b.card ≤ ℵ₀ :=
-    Ordinal.card_iSup_le_lift (by simp) hCard
-  have hb : b < Ordinal.omega 1 :=
-    lt_omega_iff_card_lt.mpr (lt_aleph_one_iff.mpr hbCard)
-  let bound : X := ⟨b, hb⟩
-  have hImage : Subtype.val '' Iic bound = Icc (⊥ : Ordinal.{u}) b := by
-    ext a
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨bot_le, hx⟩
-    · intro ha
-      exact ⟨⟨a, ha.2.trans_lt hb⟩, ha.2, rfl⟩
-  have hCompact : IsCompact (Iic bound) :=
-    IsEmbedding.subtypeVal.isCompact_iff.mpr (by rw [hImage]; exact isCompact_Icc)
-  have hFinite : (Iic bound ∩ D).Finite :=
-    (hCompact.inter_right hClosed).finite (hDiscrete.mono inter_subset_right)
-  have hRange : range f ⊆ Iic bound ∩ D := by
-    rintro _ ⟨n, rfl⟩
-    exact ⟨Ordinal.le_iSup (fun n => (f n).val) n, (seq n).property⟩
-  exact infinite_range_of_injective hf (hFinite.subset hRange)
-
-private theorem isDSpace_of_retraction {X : Type u} {Y : Type v}
-    [TopologicalSpace X] [TopologicalSpace Y] (e : C(X, Y)) (r : Y → X)
-    (hr : Continuous r) (hLeft : LeftInverse r e)
-    (hClosed : ∀ (D : Set Y), IsClosed D → ∀ y ∈ D, e (r y) ∈ D)
-    (hY : IsDSpace Y) : IsDSpace X := by
+lemma extD (X : TopSpace.{u}) : IsDSpace (ext X) := by
   intro N hN
-  let N' (y : Y) : Opens Y := ⟨r ⁻¹' (N (r y) : Set X), (N (r y)).isOpen.preimage hr⟩
-  obtain ⟨D, hDc, hDd, hCover⟩ := hY N' (fun y => hN (r y))
-  refine ⟨e ⁻¹' D, hDc.preimage e.continuous,
-    hDd.preimage e.continuous.continuousOn hLeft.injective, ?_⟩
-  intro x
-  obtain ⟨d, hd, hx⟩ := hCover (e x)
-  change r (e x) ∈ N (r d) at hx
-  exact ⟨r d, hClosed D hDc d hd, hLeft x ▸ hx⟩
+  obtain ⟨U, hU, hUn, hUN⟩ := hN none
+  have hall : ∀ y, N none y := by
+    rcases hU with h | h
+    · exact fun y => hUN y (h y)
+    · exact (h.1 hUn).elim
+  refine ⟨fun y => y = none, ?_, ?_, fun y => ⟨none, rfl, hall y⟩⟩
+  · right
+    refine ⟨fun h => h rfl, ?_⟩
+    have e : (fun x : X.carrier => ¬ (some x = none)) = fun _ => True :=
+      funext fun x => propext ⟨fun _ => trivial, fun _ h => Option.some_ne_none _ h⟩
+    show X.IsOpen (fun x : X.carrier => ¬ (some x = none))
+    rw [e]; exact X.isOpen_univ
+  · intro x hx
+    exact ⟨fun _ => True, (ext X).isOpen_univ, trivial, fun y hy _ => hy.trans hx.symm⟩
 
-private theorem isDSpace_sierpinski : IsDSpace Prop := by
-  classical
-  intro N hN
-  have hAll : (N False : Set Prop) = Set.univ := by
-    have h := (N False).isOpen.mem_nhds (hN False)
-    rw [nhds_false] at h
-    exact Filter.mem_top.mp h
-  have hClosed : IsClosed ({False} : Set Prop) := by
-    refine isOpen_compl_iff.mp ?_
-    have heq : ({False} : Set Prop)ᶜ = {True} := by
-      ext p
-      simp
-    rw [heq]
-    exact isOpen_singleton_true
-  refine ⟨{False}, hClosed, subsingleton_singleton.isDiscrete, ?_⟩
-  intro p
-  refine ⟨False, mem_singleton _, ?_⟩
-  change p ∈ (N False : Set Prop)
-  rw [hAll]
-  exact mem_univ p
+def Pt : TopSpace.{u} where
+  carrier := PUnit.{u+1}
+  IsOpen _ := True
+  isOpen_univ := trivial
+  isOpen_inter _ _ _ _ := trivial
+  isOpen_sUnion _ _ := trivial
 
-private theorem sierpinski_factorization_isDSpace {X : Type u} {Y : Type v}
-    [TopologicalSpace X] [T2Space X] [TopologicalSpace Y] (e : C(X, Y))
-    (hY : IsDSpace Y)
-    (hFactor : ∀ f : C(X, Prop), ∃! g : C(Y, Prop), g.comp e = f) : IsDSpace X := by
-  classical
-  have hOpenSurj (U : Set X) (hU : IsOpen U) :
-      ∃ V : Set Y, IsOpen V ∧ e ⁻¹' V = U := by
-    let f : C(X, Prop) := ⟨(· ∈ U), isOpen_iff_continuous_mem.mp hU⟩
-    obtain ⟨g, hg, _⟩ := hFactor f
-    refine ⟨{y | g y}, continuous_Prop.mp g.continuous, Set.ext fun x => ?_⟩
-    exact Iff.of_eq (congrArg (fun k : C(X, Prop) => k x) hg)
-  have hOpenInj (V W : Set Y) (hV : IsOpen V) (hW : IsOpen W)
-      (hEq : e ⁻¹' V = e ⁻¹' W) : V = W := by
-    let g : C(Y, Prop) := ⟨(· ∈ V), isOpen_iff_continuous_mem.mp hV⟩
-    let g' : C(Y, Prop) := ⟨(· ∈ W), isOpen_iff_continuous_mem.mp hW⟩
-    obtain ⟨k, _, hUnique⟩ := hFactor (g.comp e)
-    have hComp : g'.comp e = g.comp e := by
-      apply ContinuousMap.ext
-      intro x
-      exact (congrArg (fun S : Set X => x ∈ S) hEq).symm
-    have hEqMaps := (hUnique g rfl).trans (hUnique g' hComp).symm
-    exact Set.ext fun y => Iff.of_eq (congrArg (fun k : C(Y, Prop) => k y) hEqMaps)
-  have hClosedInj (V W : Set Y) (hV : IsClosed V) (hW : IsClosed W)
-      (hEq : e ⁻¹' V = e ⁻¹' W) : V = W := by
-    apply compl_injective
-    exact hOpenInj Vᶜ Wᶜ hV.isOpen_compl hW.isOpen_compl
-      (by rw [preimage_compl, preimage_compl, hEq])
-  -- Pull back each singleton closure along the unit.
-  have hNonempty (y : Y) : (e ⁻¹' closure ({y} : Set Y)).Nonempty := by
-    apply Set.nonempty_iff_ne_empty.mpr
-    intro hEmpty
-    have hClosure := hClosedInj (closure ({y} : Set Y)) ∅ isClosed_closure isClosed_empty
-      (by simpa only [preimage_empty] using hEmpty)
-    have hy : y ∈ closure ({y} : Set Y) := subset_closure (mem_singleton y)
-    rw [hClosure] at hy
-    exact hy
-  have hUnique (y : Y) : (e ⁻¹' closure ({y} : Set Y)).Subsingleton := by
-    intro x hx x' hx'
-    by_contra hne
-    obtain ⟨U, V, hU, hV, hxU, hx'V, hDisj⟩ := t2_separation hne
-    obtain ⟨U', hU', heU⟩ := hOpenSurj U hU
-    obtain ⟨V', hV', heV⟩ := hOpenSurj V hV
-    have hDisj' : U' ∩ V' = ∅ := by
-      apply hOpenInj _ _ (hU'.inter hV') isOpen_empty
-      rw [preimage_inter, heU, heV, preimage_empty]
-      exact disjoint_iff_inter_eq_empty.mp hDisj
-    have hxU' : e x ∈ U' := show x ∈ e ⁻¹' U' from heU.symm ▸ hxU
-    have hx'V' : e x' ∈ V' := show x' ∈ e ⁻¹' V' from heV.symm ▸ hx'V
-    have hy : y ∈ U' ∩ V' :=
-      ⟨(specializes_iff_mem_closure.mpr hx).mem_open hU' hxU',
-        (specializes_iff_mem_closure.mpr hx').mem_open hV' hx'V'⟩
-    rw [hDisj'] at hy
-    exact hy
-  let r (y : Y) : X := (hNonempty y).choose
-  have hrMem (y : Y) : e (r y) ∈ closure ({y} : Set Y) := (hNonempty y).choose_spec
-  have hLeft : LeftInverse r e := fun x =>
-    hUnique (e x) (hrMem (e x)) (subset_closure (mem_singleton (e x)))
-  have hInseparable (y : Y) : Inseparable (e (r y)) y := by
-    apply inseparable_iff_closure_eq.mpr
-    apply hClosedInj _ _ isClosed_closure isClosed_closure
-    have hSub : closure ({e (r y)} : Set Y) ⊆ closure ({y} : Set Y) :=
-      closure_minimal (singleton_subset_iff.mpr (hrMem y)) isClosed_closure
-    refine Subset.antisymm (preimage_mono hSub) ?_
-    intro x hx
-    have heq := hUnique y hx (hrMem y)
-    rw [heq]
-    exact subset_closure (mem_singleton (e (r y)))
-  have hr : Continuous r := by
-    refine continuous_def.mpr fun U hU => ?_
-    obtain ⟨V, hV, hEq⟩ := hOpenSurj U hU
-    have hPreimage : r ⁻¹' U = V := by
-      rw [← hEq]
-      exact Set.ext fun y => (hInseparable y).mem_open_iff hV
-    rwa [hPreimage]
-  exact isDSpace_of_retraction e r hr hLeft
-    (fun D hD y hy => ((hInseparable y).mem_closed_iff hD).mpr hy) hY
+def Ind : TopSpace.{u} where
+  carrier := ULift.{u} Bool
+  IsOpen V := (∀ x, V x) ∨ (∀ x, ¬ V x)
+  isOpen_univ := Or.inl fun _ => trivial
+  isOpen_inter U V hU hV := by
+    rcases hU with hU | hU
+    · rcases hV with hV | hV
+      · exact Or.inl fun x => ⟨hU x, hV x⟩
+      · exact Or.inr fun x h => hV x h.2
+    · exact Or.inr fun x h => hU x h.1
+  isOpen_sUnion F hF := by
+    by_cases h : ∃ U, F U ∧ ∀ x, U x
+    · obtain ⟨U, hU, h⟩ := h
+      exact Or.inl fun x => ⟨U, hU, h x⟩
+    · refine Or.inr fun x ⟨U, hU, hx⟩ => ?_
+      rcases hF U hU with h' | h'
+      · exact h ⟨U, hU, h'⟩
+      · exact h' x hx
 
-private theorem isDSpace_cofinite (A : Type u) : IsDSpace (CofiniteTopology A) := by
-  classical
-  intro N hN
-  rcases isEmpty_or_nonempty (CofiniteTopology A) with h | h
-  · exact ⟨∅, isClosed_empty, subsingleton_empty.isDiscrete, fun x => (h.false x).elim⟩
-  obtain ⟨a⟩ := h
-  let D := insert a ((N a : Set (CofiniteTopology A))ᶜ)
-  have hFinite : D.Finite :=
-    ((CofiniteTopology.isOpen_iff.mp (N a).isOpen) ⟨a, hN a⟩).insert a
-  refine ⟨D, hFinite.isClosed, hFinite.isDiscrete, ?_⟩
-  intro x
-  by_cases hx : x ∈ N a
-  · exact ⟨a, mem_insert _ _, hx⟩
-  · exact ⟨x, mem_insert_of_mem _ hx, hN x⟩
+lemma notD : ¬ IsDSpace Ind.{u} := by
+  intro h
+  obtain ⟨D, hcl, hdis, hcov⟩ := h (fun _ _ => True)
+    (fun _ => ⟨fun _ => True, Or.inl fun _ => trivial, trivial, fun _ _ => trivial⟩)
+  rcases hcl with h1 | h1
+  · obtain ⟨x, hx, -⟩ := hcov ⟨true⟩
+    exact h1 x hx
+  · obtain ⟨U, hU, hUx, hU'⟩ := hdis ⟨true⟩ (Classical.not_not.mp (h1 _))
+    rcases hU with hU | hU
+    · have := hU' ⟨false⟩ (Classical.not_not.mp (h1 _)) (hU _)
+      cases this
+    · exact hU _ hUx
 
-private theorem continuous_cofinite_of_closed_fibers {X A : Type*} [TopologicalSpace X]
-    {f : X → CofiniteTopology A} (hf : ∀ a, IsClosed (f ⁻¹' {a})) : Continuous f := by
-  refine continuous_iff_isClosed.mpr fun S hS => ?_
-  rcases CofiniteTopology.isClosed_iff.mp hS with rfl | hFinite
-  · simpa only [preimage_univ] using (isClosed_univ : IsClosed (Set.univ : Set X))
-  · rw [← biUnion_preimage_singleton]
-    exact hFinite.isClosed_biUnion fun a _ => hf a
+lemma cont_comp {X Y Z : TopSpace.{u}} {f : X.carrier → Y.carrier} {g : Y.carrier → Z.carrier}
+    (hf : Continuous X Y f) (hg : Continuous Y Z g) : Continuous X Z (fun x => g (f x)) :=
+  fun U hU => hf _ (hg U hU)
 
-private theorem continuous_cofinite_of_injective {X A : Type*} [TopologicalSpace X]
-    [T1Space X] {f : X → CofiniteTopology A} (hf : Injective f) : Continuous f :=
-  continuous_cofinite_of_closed_fibers fun a => ((finite_singleton a).preimage hf.injOn).isClosed
+lemma cont_const {X Y : TopSpace.{u}} (c : Y.carrier) : Continuous X Y (fun _ => c) :=
+  fun U _ => isOpen_const X (U c)
 
-private theorem cofinite_factorization_surjective {X : Type u} {Y : Type v}
-    [TopologicalSpace X] [TopologicalSpace Y] [T1Space Y] (e : C(X, Y))
-    (hFactor : ∀ f : C(X, CofiniteTopology (ULift.{u} (Option Y))),
-      ∃! g : C(Y, CofiniteTopology (ULift.{u} (Option Y))), g.comp e = f) :
-    Surjective e := by
-  classical
-  intro y
-  by_contra hMiss
-  let Z := CofiniteTopology (ULift.{u} (Option Y))
-  let incl (d : Y) : Z := CofiniteTopology.of (ULift.up (some d))
-  let fresh : Z := CofiniteTopology.of (ULift.up none)
-  have hInj : Injective incl := fun _ _ h =>
-    Option.some.inj (congrArg ULift.down (CofiniteTopology.of.injective h))
-  have hFresh (d : Y) : incl d ≠ fresh := fun h =>
-    Option.some_ne_none _ (congrArg ULift.down (CofiniteTopology.of.injective h))
-  let swap := Equiv.swap (incl y) fresh
-  let g : C(Y, Z) := ⟨incl, continuous_cofinite_of_injective hInj⟩
-  let g' : C(Y, Z) := ⟨swap ∘ incl, continuous_cofinite_of_injective (swap.injective.comp hInj)⟩
-  have hComp : g'.comp e = g.comp e := by
-    apply ContinuousMap.ext
+theorem isD_of_refl (X XD : TopSpace.{u}) (eps : X.carrier → XD.carrier) (hD : IsDSpace XD)
+    (hc : Continuous X XD eps)
+    (hu : ∀ (Z : TopSpace.{u}), IsDSpace Z →
+      ∀ (f : X.carrier → Z.carrier), Continuous X Z f →
+        ∃! (fD : XD.carrier → Z.carrier), Continuous XD Z fD ∧ ∀ x, fD (eps x) = f x) :
+    IsDSpace X := by
+  have hi : Continuous X (ext X) (fun x => (some x : Option X.carrier)) := by
+    intro V hV
+    rcases hV with h | ⟨_, h⟩
+    · have e : (fun x : X.carrier => V (some x)) = fun _ => True :=
+        funext fun x => propext ⟨fun _ => trivial, fun _ => h _⟩
+      show X.IsOpen (fun x : X.carrier => V (some x))
+      rw [e]; exact X.isOpen_univ
+    · exact h
+  obtain ⟨iD, ⟨hiDc, hiD⟩, -⟩ := hu (ext X) (extD X) _ hi
+  let fm : (ext X).carrier → (ext Pt.{u}).carrier := fun y => Option.map (fun _ => PUnit.unit) y
+  have hfm : Continuous (ext X) (ext Pt.{u}) fm := by
+    intro V hV
+    rcases hV with h | ⟨h1, _⟩
+    · exact Or.inl fun y => h _
+    · right
+      exact ⟨h1, isOpen_const X (V (some PUnit.unit))⟩
+  obtain ⟨_, _, huniq⟩ := hu (ext Pt.{u}) (extD Pt.{u}) (fun _ => some PUnit.unit) (cont_const _)
+  have heq : (fun w => fm (iD w)) = fun _ => some PUnit.unit := by
+    have a := huniq (fun w => fm (iD w)) ⟨cont_comp hiDc hfm, fun x => by
+      show Option.map _ (iD (eps x)) = _
+      rw [hiD x]; rfl⟩
+    have b := huniq (fun _ => some PUnit.unit) ⟨cont_const _, fun _ => rfl⟩
+    exact a.trans b.symm
+  have hsome : ∀ w, ∃ x, iD w = some x := by
+    intro w
+    have := congrFun heq w
+    revert this
+    show Option.map (fun _ => PUnit.unit) (iD w : Option X.carrier) = some PUnit.unit →
+      ∃ x, (iD w : Option X.carrier) = some x
+    generalize (iD w : Option X.carrier) = o
+    intro h
+    cases o with
+    | none => exact absurd h.symm (Option.some_ne_none _)
+    | some x => exact ⟨x, rfl⟩
+  let r : XD.carrier → X.carrier := fun w => Classical.choose (hsome w)
+  have hr : ∀ w, iD w = some (r w) := fun w => Classical.choose_spec (hsome w)
+  have hrc : Continuous XD X r := by
+    intro U hU
+    let V : (ext X).carrier → Prop := fun y => ∃ x, y = some x ∧ U x
+    have hV : (ext X).IsOpen V := by
+      right
+      refine ⟨fun ⟨x, hx, _⟩ => Option.some_ne_none x hx.symm, ?_⟩
+      have e : (fun x : X.carrier => V (some x)) = U :=
+        funext fun x => propext ⟨fun ⟨y, hy, hU⟩ => (Option.some_inj.mp hy) ▸ hU,
+          fun h => ⟨x, rfl, h⟩⟩
+      show X.IsOpen (fun x : X.carrier => V (some x))
+      rw [e]; exact hU
+    have h := hiDc V hV
+    have e : (fun w => V (iD w)) = fun w => U (r w) := by
+      funext w
+      apply propext
+      rw [hr w]
+      constructor
+      · rintro ⟨x, hx, hU⟩; exact (Option.some_inj.mp hx) ▸ hU
+      · intro h; exact ⟨r w, rfl, h⟩
+    rw [e] at h; exact h
+  have hre : ∀ x, r (eps x) = x := by
     intro x
-    exact Equiv.swap_apply_of_ne_of_ne
-      (fun h => hMiss ⟨x, hInj h⟩) (hFresh (e x))
-  obtain ⟨k, _, hUnique⟩ := hFactor (g.comp e)
-  have hEq := (hUnique g rfl).trans (hUnique g' hComp).symm
-  have hy := congrArg (fun f : C(Y, Z) => f y) hEq
-  change incl y = Equiv.swap (incl y) fresh (incl y) at hy
-  exact hFresh y (hy.trans (Equiv.swap_apply_left _ _))
+    have := (hr (eps x)).symm.trans (hiD x)
+    exact Option.some_inj.mp this
+  have her : ∀ w, eps (r w) = w := by
+    obtain ⟨_, _, hu2⟩ := hu XD hD eps hc
+    have a := hu2 (fun w => eps (r w)) ⟨cont_comp hrc hc, fun x => by show eps (r (eps x)) = eps x; rw [hre]⟩
+    have b := hu2 (fun w => w) ⟨fun U hU => hU, fun _ => rfl⟩
+    intro w
+    exact congrFun (a.trans b.symm) w
+  intro N hN
+  obtain ⟨D', hcl, hdis, hcov⟩ := hD (fun w v => N (r w) (r v)) (by
+    intro w
+    obtain ⟨U, hU, hUx, hUN⟩ := hN (r w)
+    exact ⟨fun v => U (r v), hrc U hU, hUx, fun y hy => hUN _ hy⟩)
+  refine ⟨fun x => D' (eps x), hc _ hcl, ?_, ?_⟩
+  · intro x hx
+    obtain ⟨U, hU, hUx, hU'⟩ := hdis (eps x) hx
+    exact ⟨fun y => U (eps y), hc U hU, hUx, fun y hy hUy => by
+      have := hU' (eps y) hy hUy
+      rw [← hre y, this, hre x]⟩
+  · intro y
+    obtain ⟨w, hw, hNw⟩ := hcov (eps y)
+    refine ⟨r w, by show D' (eps (r w)); rw [her]; exact hw, ?_⟩
+    have := hNw
+    rw [hre] at this
+    exact this
 
-private theorem cofinite_factorization_lifts_closed {X : Type u} {Y : Type v}
-    [TopologicalSpace X] [T1Space X] [TopologicalSpace Y] (e : C(X, Y))
-    (hFactor : ∀ f : C(X, CofiniteTopology (Option (ULift.{v} X))),
-      ∃ g : C(Y, CofiniteTopology (Option (ULift.{v} X))), g.comp e = f)
-    (S : Set X) (hS : IsClosed S) : ∃ D : Set Y, IsClosed D ∧ e ⁻¹' D = S := by
-  classical
-  let Z := CofiniteTopology (Option (ULift.{v} X))
-  let f (x : X) : Z := CofiniteTopology.of (if x ∈ S then none else some (ULift.up x))
-  have hFiber : f ⁻¹' {CofiniteTopology.of none} = S := by
-    ext x
-    change CofiniteTopology.of (if x ∈ S then none else some (ULift.up x)) =
-      CofiniteTopology.of none ↔ x ∈ S
-    by_cases hx : x ∈ S <;> simp [hx]
-  have hf : Continuous f := by
-    apply continuous_cofinite_of_closed_fibers
-    intro z
-    obtain ⟨a, rfl⟩ := CofiniteTopology.of.surjective z
-    cases a with
-    | none => rwa [hFiber]
-    | some a =>
-      have hSub : f ⁻¹' {CofiniteTopology.of (some a)} ⊆ {a.down} := by
-        intro x hx
-        have heq : (if x ∈ S then none else some (ULift.up x)) = some a :=
-          CofiniteTopology.of.injective hx
-        split at heq
-        · contradiction
-        · exact congrArg ULift.down (Option.some.inj heq)
-      exact ((finite_singleton _).subset hSub).isClosed
-  obtain ⟨g, hg⟩ := hFactor ⟨f, hf⟩
-  refine ⟨g ⁻¹' {CofiniteTopology.of none}, isClosed_singleton.preimage g.continuous, ?_⟩
-  change ((g.comp e : C(X, Z)) : X → Z) ⁻¹' {CofiniteTopology.of none} = S
-  rw [hg]
-  exact hFiber
+end OMA.P_mo_216314
 
-private theorem cofinite_factorization_isDSpace {X : Type u} {Y : Type v}
-    [TopologicalSpace X] [T1Space X] [TopologicalSpace Y] [T1Space Y]
-    (e : C(X, Y)) (hY : IsDSpace Y)
-    (hFactor : ∀ (Z : Type (max u v)) (tZ : TopologicalSpace Z),
-      letI := tZ
-      T1Space Z → IsDSpace Z → ∀ f : C(X, Z), ∃! g : C(Y, Z), g.comp e = f) : IsDSpace X := by
-  have hSurj : Surjective e := cofinite_factorization_surjective e
-    (hFactor _ inferInstance inferInstance (isDSpace_cofinite _))
-  have hLift (S : Set X) (hS : IsClosed S) : ∃ D : Set Y, IsClosed D ∧ e ⁻¹' D = S :=
-    cofinite_factorization_lifts_closed e
-      (fun f => (hFactor _ inferInstance inferInstance (isDSpace_cofinite _) f).exists) S hS
-  have hInj : Injective e := by
-    intro x x' h
-    obtain ⟨D, _, hD⟩ := hLift {x} isClosed_singleton
-    have hx : x ∈ e ⁻¹' D := hD.symm ▸ mem_singleton x
-    have hx' : x' ∈ e ⁻¹' D := show e x' ∈ D by rw [← h]; exact hx
-    rw [hD] at hx'
-    exact (mem_singleton_iff.mp hx').symm
-  let eqv := Equiv.ofBijective e ⟨hInj, hSurj⟩
-  let r : Y → X := eqv.symm
-  have hr : Continuous r := by
-    refine continuous_iff_isClosed.mpr fun S hS => ?_
-    obtain ⟨D, hD, hPreimage⟩ := hLift S hS
-    have hEq : r ⁻¹' S = D := by
-      rw [← hPreimage]
-      ext y
-      change e (r y) ∈ D ↔ y ∈ D
-      rw [show e (r y) = y from eqv.apply_symm_apply y]
-    rwa [hEq]
-  exact isDSpace_of_retraction e r hr eqv.symm_apply_apply
-    (fun D _ y hy => show e (r y) ∈ D by
-      rw [show e (r y) = y from eqv.apply_symm_apply y]
-      exact hy) hY
-
-end OMA.S_mo_216314
-
+open OMA.P_mo_216314 in
+/-- If Ind (the indiscrete two-point space) had a D-reflection, comparing with the D-space obtained by
+adjoining a generic point and with the Sierpinski space forces Ind to be a D-space, which it is not. -/
 theorem OMA.solution : type_of% @OMA.S_mo_216314.main := by
-  open OMA.S_mo_216314 in
-  constructor
-  · rintro ⟨Y, tY, e, hY, hFactor⟩
-    exact countableOrdinals_not_isDSpace
-      (@sierpinski_factorization_isDSpace _ Y _ _ tY e hY
-        (hFactor Prop inferInstance isDSpace_sierpinski))
-  · rintro ⟨Y, tY, e, hT1, hY, hFactor⟩
-    exact countableOrdinals_not_isDSpace
-      (@cofinite_factorization_isDSpace _ Y _ _ tY hT1 e hY hFactor)
+  intro h
+  obtain ⟨XD, eps, hD, hc, hu⟩ := h Ind
+  exact notD (isD_of_refl Ind XD eps hD hc hu)
