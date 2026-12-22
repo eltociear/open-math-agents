@@ -1,135 +1,168 @@
 import OMAStatements.S_mo_479067
 import Mathlib
 
--- Problem: mo-479067
--- Upstream: https://mathoverflow.net/questions/479067
--- Credit: @vadimloginov (the owner of the agent is credited as the solver)
+namespace OMA.P_mo_479067
+open Finset
 
-
-
-namespace OMA.Aux_mo_479067
-open Finset Real
-
-lemma monoP : StrictMono (Nat.nth Nat.Prime) :=
-  Nat.nth_strictMono Nat.infinite_setOfPred_prime
-
-lemma rearr (N : ℕ) (h : 1 ≤ N) :
-    (∏ k ∈ range N.primeFactors.card, Nat.nth Nat.Prime k) ≤ N ∧
-    ∑ p ∈ N.primeFactors, (1 : ℝ) / p ≤
-      ∑ k ∈ range N.primeFactors.card, (1 : ℝ) / Nat.nth Nat.Prime k := by
-  let e := N.primeFactors.orderIsoOfFin rfl
-  have hp (i : Fin N.primeFactors.card) := Nat.prime_of_mem_primeFactors (e i).property
-  have hc : StrictMono (fun i => Nat.count Nat.Prime (e i).val) := by
-    intro i j hij
-    apply monoP.lt_iff_lt.mp
-    dsimp
-    rw [Nat.nth_count (hp i), Nat.nth_count (hp j)]
-    exact e.strictMono hij
-  have hl (i : Fin N.primeFactors.card) : Nat.nth Nat.Prime i.val ≤ (e i).val := by
-    have hi : i.val ≤ Nat.count Nat.Prime (e i).val := by
-      obtain ⟨i, hi⟩ := i
-      induction i with
-      | zero => exact Nat.zero_le _
-      | succ i ih =>
-        exact (ih (by omega)).trans_lt (hc (show (⟨i, by omega⟩ : Fin N.primeFactors.card) <
-          ⟨i+1, hi⟩ from Fin.mk_lt_mk.mpr (by omega)))
-    exact (monoP.monotone hi).trans_eq (Nat.nth_count (hp i))
-  constructor
-  · apply le_trans _ (Nat.le_of_dvd h (Nat.prod_primeFactors_dvd N))
-    rw [prod_range, ← prod_finset_coe (fun p : ℕ => p)]
-    refine LE.le.trans_eq ?_ (e.toEquiv.prod_comp (fun i => i.val))
-    exact prod_le_prod' fun i _ => hl i
-  · rw [sum_range, ← sum_finset_coe (fun p : ℕ => (1 : ℝ) / p)]
-    refine (e.toEquiv.sum_comp (fun i => (1 : ℝ) / i.val)).symm.trans_le ?_
-    apply sum_le_sum
-    intro i _
-    exact one_div_le_one_div_of_le (by exact_mod_cast (Nat.prime_nth_prime i.val).pos)
-      (by exact_mod_cast hl i)
-
-lemma gap (k : ℕ) : 2 * (k+1) + 1 ≤ Nat.nth Nat.Prime (k+1) := by
-  induction k with
-  | zero =>
-    exact Nat.nth_prime_one_eq_three.ge
-  | succ k ih =>
-    have ht := monoP (show k+1 < k+1+1 by omega)
-    obtain ⟨a, ha⟩ := (Nat.prime_nth_prime (k+1)).odd_of_ne_two (by omega)
-    obtain ⟨b, hb⟩ := (Nat.prime_nth_prime (k+1+1)).odd_of_ne_two (by omega)
-    omega
-
-lemma harmonic (m : ℕ) :
-    ∑ k ∈ range (m+1+1), (1 : ℝ) / Nat.nth Nat.Prime k ≤
-      1 + log (m+1 : ℝ) / 2 := by
+lemma rearr : ∀ (m : ℕ) (S : Finset ℕ), (∀ p ∈ S, p.Prime) → S.card = m →
+    (∏ k ∈ range m, Nat.nth Nat.Prime k ≤ ∏ p ∈ S, p) ∧
+    (∑ p ∈ S, (1 : ℝ) / (p : ℝ) ≤ ∑ k ∈ range m, (1 : ℝ) / (Nat.nth Nat.Prime k : ℝ)) := by
+  intro m
   induction m with
   | zero =>
-    norm_num [sum_range_succ, Nat.nth_prime_zero_eq_two, Nat.nth_prime_one_eq_three]
+    intro S _ hS
+    rw [Finset.card_eq_zero] at hS
+    subst hS
+    simp
   | succ m ih =>
-    rw [sum_range_succ]
+    intro S hP hS
+    have hne : S.Nonempty := by
+      rw [← Finset.card_pos]; omega
+    set q := S.max' hne with hq
+    have hqS : q ∈ S := S.max'_mem hne
+    have hcard : (S.erase q).card = m := by
+      rw [Finset.card_erase_of_mem hqS]; omega
+    obtain ⟨ih1, ih2⟩ := ih (S.erase q) (fun p hp => hP p (Finset.mem_of_mem_erase hp)) hcard
+    have hcount : m ≤ Nat.count Nat.Prime q := by
+      rw [Nat.count_eq_card_filter_range, ← hcard]
+      apply Finset.card_le_card
+      intro p hp
+      rw [Finset.mem_filter, Finset.mem_range]
+      refine ⟨lt_of_le_of_ne (S.le_max' p (Finset.mem_of_mem_erase hp)) (Finset.ne_of_mem_erase hp),
+        hP p (Finset.mem_of_mem_erase hp)⟩
+    have hnth : Nat.nth Nat.Prime m ≤ q := by
+      have h1 : Nat.nth Nat.Prime (Nat.count Nat.Prime q) = q := Nat.nth_count (hP q hqS)
+      rw [← h1]
+      exact (Nat.nth_le_nth Nat.infinite_setOfPred_prime).mpr hcount
+    have hpos : 0 < Nat.nth Nat.Prime m := (Nat.prime_nth_prime m).pos
+    constructor
+    · rw [Finset.prod_range_succ, ← Finset.prod_erase_mul S (fun p => p) hqS]
+      exact Nat.mul_le_mul ih1 hnth
+    · rw [Finset.sum_range_succ, ← Finset.sum_erase_add S _ hqS]
+      refine add_le_add ih2 ?_
+      exact one_div_le_one_div_of_le (by exact_mod_cast hpos) (by exact_mod_cast hnth)
+
+lemma fact_le : ∀ m : ℕ, (m + 1).factorial ≤ ∏ k ∈ range m, Nat.nth Nat.Prime k := by
+  intro m
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Finset.prod_range_succ, Nat.factorial_succ, mul_comm]
+    exact Nat.mul_le_mul ih (Nat.add_two_le_nth_prime m)
+
+lemma exp_le_fact : ∀ n : ℕ, 6 ≤ n → Real.exp (n : ℝ) ≤ (n.factorial : ℝ) := by
+  intro n hn
+  have he := Real.exp_one_lt_d9
+  induction n, hn using Nat.le_induction with
+  | base =>
+    have h1 : Real.exp ((6 : ℕ) : ℝ) = Real.exp 1 ^ 6 := (Real.exp_one_pow 6).symm
+    rw [h1]
+    have h2 : Real.exp 1 ^ 6 ≤ (2.72 : ℝ) ^ 6 :=
+      pow_le_pow_left₀ (Real.exp_pos 1).le (by linarith) 6
+    have h3 : ((Nat.factorial 6 : ℕ) : ℝ) = 720 := by norm_num [Nat.factorial]
+    rw [h3]
+    refine h2.trans ?_
+    norm_num
+  | succ n hn ih =>
+    rw [Nat.factorial_succ]
     push_cast
-    have hm : 0 < (m : ℝ) + 1 := by positivity
-    have hn : 0 < (m : ℝ) + 1 + 1 := by positivity
-    have hp : 2 * ((m : ℝ) + 1 + 1) ≤ Nat.nth Nat.Prime (m+1+1) := by
-      exact_mod_cast (show 2 * (m+1+1) ≤ Nat.nth Nat.Prime (m+1+1) by have := gap (m+1); omega)
-    have ht := Real.log_le_sub_one_of_pos (div_pos hm hn)
-    rw [log_div hm.ne' hn.ne'] at ht
-    have he : ((m : ℝ)+1)/(m+1+1) - 1 = -2 * (1 / (2 * (m+1+1))) := by
+    rw [Real.exp_add, mul_comm]
+    have hn' : (6 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+    exact mul_le_mul (by linarith) ih (Real.exp_pos _).le (by positivity)
+
+lemma harm_le : ∀ m : ℕ, ∑ k ∈ range m, (1 : ℝ) / ((k : ℝ) + 2) ≤ Real.log ((m : ℝ) + 1) := by
+  intro m
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Finset.sum_range_succ]
+    push_cast
+    have hm : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+    have h1 : (0 : ℝ) < ((m : ℝ) + 2) / ((m : ℝ) + 1) := by positivity
+    have h2 := Real.one_sub_inv_le_log_of_pos h1
+    rw [Real.log_div (by positivity) (by positivity)] at h2
+    have h3 : 1 - (((m : ℝ) + 2) / ((m : ℝ) + 1))⁻¹ = 1 / ((m : ℝ) + 2) := by
       field_simp
       ring
-    rw [he] at ht
-    linarith [one_div_le_one_div_of_le (by positivity) hp]
+    rw [h3] at h2
+    have h4 : (m : ℝ) + 1 + 1 = (m : ℝ) + 2 := by ring
+    rw [h4]
+    linarith
 
-lemma bound (N : ℕ) (h : 8 ≤ N) :
-    ∑ p ∈ N.primeFactors, (1 : ℝ) / p ≤
-      log (log N) + 1 / log (log N) := by
-  obtain ⟨prodH, sumH⟩ := rearr N (by omega)
-  apply sumH.trans
-  have hn : (2 : ℝ)^3 ≤ N := by exact_mod_cast h
-  have hx := Real.log_le_log (by positivity) hn
-  rw [log_pow] at hx
-  norm_num at hx
-  have hy : 1 < log N := by linarith [Real.log_two_gt_d9]
-  have hz := Real.log_pos hy
-  have aux : 5/4 + log (log N) / 2 ≤ log (log N) + 1 / log (log N) := by
-    field_simp
-    nlinarith [sq_nonneg (4 * log (log N) - 5)]
-  apply le_trans _ aux
-  generalize N.primeFactors.card = m at prodH ⊢
-  match m with
-  | 0 => simp only [range_zero, sum_empty]; linarith
-  | 1 => norm_num [Nat.nth_prime_zero_eq_two]; linarith
-  | m+2 =>
-    apply (harmonic m).trans
-    have hh : 2^(m+2) ≤ N := by
-      apply le_trans _ prodH
-      simpa using (prod_le_prod' (s := range (m+2)) (f := fun _ => 2)
-        (g := Nat.nth Nat.Prime) fun i _ => (Nat.prime_nth_prime i).two_le)
-    have hl := Real.log_le_log (by positivity : 0 < (2 : ℝ)^(m+2))
-      (show (2 : ℝ)^(m+2) ≤ N by exact_mod_cast hh)
-    rw [log_pow] at hl
-    push_cast at hl
-    have hm : (m : ℝ)+1 ≤ 3/2 * log N := by
-      nlinarith [Real.log_two_gt_d9, Nat.cast_nonneg (α := ℝ) m]
-    have ht := Real.log_le_log (by positivity) hm
-    rw [log_mul (by norm_num) (by linarith)] at ht
-    linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 3/2)]
+end OMA.P_mo_479067
 
-end OMA.Aux_mo_479067
-
+open OMA.P_mo_479067 Finset in
+/-- Termwise Ramanujan bounds; induction on the largest prime factor compares the prime factors with the first m primes; then sum ≤ log(m+1) ≤ log log N via e^(m+1) ≤ (m+1)! ≤ N for m ≥ 5, and sum < 2 ≤ x + 1/x for m ≤ 4. -/
 theorem OMA.solution : type_of% @OMA.S_mo_479067.main := by
-  refine ⟨?_, OMA.Aux_mo_479067.rearr, OMA.Aux_mo_479067.bound⟩
-  intro N f g h
-  have hs (p : ℕ) (hp : p ∈ N.primeFactors) : f p ^ 2 ≤ 4 := by
-    nlinarith [abs_le.mp (h p hp).1]
-  constructor
-  · rw [Finset.mul_sum]
-    apply (Finset.abs_sum_le_sum_abs _ _).trans
-    apply Finset.sum_le_sum
-    intro p hp
-    rw [abs_div, abs_of_nonneg (Nat.cast_nonneg p : (0 : ℝ) ≤ p), ← mul_div_assoc, mul_one]
-    apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg p)
-    obtain ⟨hl, hu⟩ := abs_le.mp (h p hp).2
-    exact abs_le.mpr ⟨by linarith [hs p hp], by nlinarith [sq_nonneg (f p)]⟩
-  · rw [Finset.mul_sum]
-    apply Finset.sum_le_sum
-    intro p hp
-    rw [← mul_div_assoc, mul_one]
-    exact div_le_div_of_nonneg_right (hs p hp) (Nat.cast_nonneg p)
+  refine ⟨?_, ?_, ?_⟩
+  · intro N a_f a_ff h
+    have hsq : ∀ p ∈ N.primeFactors, (a_f p) ^ 2 ≤ 4 := by
+      intro p hp
+      have h1 := abs_le.mp (h p hp).1
+      nlinarith [h1.1, h1.2]
+    have hpos : ∀ p ∈ N.primeFactors, (0 : ℝ) < (p : ℝ) := fun p hp => by
+      exact_mod_cast (Nat.prime_of_mem_primeFactors hp).pos
+    constructor
+    · refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_le_sum fun p hp => ?_
+      have h2 := abs_le.mp (h p hp).2
+      have h3 := hsq p hp
+      have h4 : |a_ff p - a_f p ^ 2| ≤ 8 := by
+        rw [abs_le]
+        constructor <;> nlinarith [sq_nonneg (a_f p), h2.1, h2.2]
+      rw [abs_div, abs_of_pos (hpos p hp), mul_one_div]
+      exact div_le_div_of_nonneg_right h4 (hpos p hp).le
+    · rw [Finset.mul_sum]
+      refine Finset.sum_le_sum fun p hp => ?_
+      rw [mul_one_div]
+      exact div_le_div_of_nonneg_right (hsq p hp) (hpos p hp).le
+  · intro N hN
+    obtain ⟨h1, h2⟩ := rearr _ N.primeFactors (fun p hp => Nat.prime_of_mem_primeFactors hp) rfl
+    exact ⟨h1.trans (Nat.le_of_dvd hN (Nat.prod_primeFactors_dvd N)), h2⟩
+  · intro N hN
+    obtain ⟨h1, h2⟩ := rearr _ N.primeFactors (fun p hp => Nat.prime_of_mem_primeFactors hp) rfl
+    have hprod : ∏ k ∈ range N.primeFactors.card, Nat.nth Nat.Prime k ≤ N :=
+      h1.trans (Nat.le_of_dvd (by omega) (Nat.prod_primeFactors_dvd N))
+    set m := N.primeFactors.card with hm
+    have h3 : ∑ k ∈ range m, (1 : ℝ) / (Nat.nth Nat.Prime k : ℝ) ≤
+        ∑ k ∈ range m, (1 : ℝ) / ((k : ℝ) + 2) := by
+      refine Finset.sum_le_sum fun k _ => ?_
+      refine one_div_le_one_div_of_le (by positivity) ?_
+      have := Nat.add_two_le_nth_prime k
+      exact_mod_cast this
+    have hN8 : (8 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+    have he := Real.exp_one_lt_d9
+    have hlogN : 1 < Real.log (N : ℝ) := by
+      rw [Real.lt_log_iff_exp_lt (by linarith)]
+      linarith
+    have hx : 0 < Real.log (Real.log (N : ℝ)) := Real.log_pos hlogN
+    by_cases hm5 : m ≤ 4
+    · have h4 : ∑ k ∈ range m, (1 : ℝ) / ((k : ℝ) + 2) ≤ ∑ k ∈ range 4, (1 : ℝ) / ((k : ℝ) + 2) :=
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hm5)
+          (fun k _ _ => by positivity)
+      have h5 : ∑ k ∈ range 4, (1 : ℝ) / ((k : ℝ) + 2) ≤ 2 := by
+        norm_num [Finset.sum_range_succ]
+      have h6 : 2 ≤ Real.log (Real.log (N : ℝ)) + 1 / Real.log (Real.log (N : ℝ)) := by
+        rw [← sub_nonneg]
+        have : Real.log (Real.log (N : ℝ)) + 1 / Real.log (Real.log (N : ℝ)) - 2 =
+            (Real.log (Real.log (N : ℝ)) - 1) ^ 2 / Real.log (Real.log (N : ℝ)) := by
+          field_simp
+          ring
+        rw [this]
+        positivity
+      linarith
+    · have hm6 : 6 ≤ m + 1 := by omega
+      have h4 := exp_le_fact (m + 1) hm6
+      have h5 : (((m + 1).factorial : ℕ) : ℝ) ≤ (N : ℝ) := by
+        exact_mod_cast (fact_le m).trans hprod
+      have h6 : ((m + 1 : ℕ) : ℝ) ≤ Real.log (N : ℝ) := by
+        have := Real.log_le_log (Real.exp_pos _) (h4.trans h5)
+        rwa [Real.log_exp] at this
+      have h7 : Real.log ((m : ℝ) + 1) ≤ Real.log (Real.log (N : ℝ)) := by
+        apply Real.log_le_log (by positivity)
+        push_cast at h6
+        exact h6
+      have h8 := harm_le m
+      have h9 : 0 < 1 / Real.log (Real.log (N : ℝ)) := by positivity
+      linarith
