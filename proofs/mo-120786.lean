@@ -1,229 +1,209 @@
 import OMAStatements.S_mo_120786
 
-open OMA.S_mo_120786
-open HahnSeries
-
 namespace OMA.P_mo_120786
 
-private noncomputable def monomial (t : ℝ) : Series := HahnSeries.single t 1
+open OMA.S_mo_120786 HahnSeries
 
-private lemma top_monomial (t : ℝ) : (monomial t).orderTop = (t : WithTop ℝ) :=
-  orderTop_single one_ne_zero
+theorem order_mul' {x y : Series} (hx : x ≠ 0) (hy : y ≠ 0) :
+    (x * y).order = x.order + y.order :=
+  order_mul_of_ne_zero (mul_ne_zero (leadingCoeff_ne_zero.mpr hx) (leadingCoeff_ne_zero.mpr hy))
 
-private lemma finite_order {x : Series} {u : ℝ} :
-    x.orderTop = (u : WithTop ℝ) ↔ x ≠ 0 ∧ x.order = u := by
-  by_cases h : x = 0
-  · simp [h]
-  · simp [h, ← order_eq_orderTop_of_ne_zero h]
+theorem order_eq_of {z : Series} {g : ℝ} (h1 : z.coeff g ≠ 0)
+    (h2 : ∀ h, h < g → z.coeff h = 0) : z ≠ 0 ∧ z.order = g := by
+  have hz : z ≠ 0 := ne_zero_of_coeff_ne_zero h1
+  refine ⟨hz, le_antisymm (order_le_of_coeff_ne_zero h1) ?_⟩
+  by_contra hlt
+  rw [not_le] at hlt
+  exact (coeff_order_eq_zero.not.2 hz) (h2 _ hlt)
 
-private lemma top_add_of_lt {x y : Series} {u v : ℝ}
-    (hx : x.orderTop = (u : WithTop ℝ)) (hy : y.orderTop = (v : WithTop ℝ)) (h : u < v) :
-    (x + y).orderTop = (u : WithTop ℝ) := by
-  rw [orderTop_add_eq_left, hx]
-  simpa [hx, hy] using h
+theorem arith (t p q : ℝ) (ht : 0 ≤ t)
+    (A : ¬ (t < p ∧ t < q ∧ t < p + q)) (B : ¬ (p < t ∧ p < q ∧ p < p + q))
+    (C : ¬ (q < t ∧ q < p ∧ q < p + q)) (D : ¬ (p + q < t ∧ p + q < p ∧ p + q < q)) :
+    (p ≤ 0 ∧ q = 0) ∨ (p = 0 ∧ q ≤ 0) ∨ (0 ≤ p ∧ p ≤ t ∧ q = p) ∨ (t ≤ p ∧ q = t) ∨
+      (p = t ∧ t ≤ q) := by
+  rcases lt_trichotomy p 0 with h1 | h1 | h1 <;> rcases lt_trichotomy q 0 with h2 | h2 | h2 <;>
+  rcases lt_trichotomy p t with h3 | h3 | h3 <;> rcases lt_trichotomy q t with h4 | h4 | h4 <;>
+  rcases lt_trichotomy p q with h5 | h5 | h5 <;>
+  first
+  | (exfalso; linarith)
+  | exact absurd ⟨by linarith, by linarith, by linarith⟩ A
+  | exact absurd ⟨by linarith, by linarith, by linarith⟩ B
+  | exact absurd ⟨by linarith, by linarith, by linarith⟩ C
+  | exact absurd ⟨by linarith, by linarith, by linarith⟩ D
+  | exact Or.inl ⟨by linarith, by linarith⟩
+  | exact Or.inr (Or.inl ⟨by linarith, by linarith⟩)
+  | exact Or.inr (Or.inr (Or.inl ⟨by linarith, by linarith, by linarith⟩))
+  | exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by linarith, by linarith⟩)))
+  | exact Or.inr (Or.inr (Or.inr (Or.inr ⟨by linarith, by linarith⟩)))
 
-private lemma top_sub_of_lt {x y : Series} {u v : ℝ}
-    (hx : x.orderTop = (u : WithTop ℝ)) (hy : y.orderTop = (v : WithTop ℝ)) (h : u < v) :
-    (x - y).orderTop = (u : WithTop ℝ) := by
-  rw [sub_eq_add_neg]
-  exact top_add_of_lt hx (by simpa using hy) h
+theorem trop_sub (t : ℝ) (ht : 0 ≤ t) :
+    tropicalization (single t (2 : ℂ)) ⊆ localSmoothing t := by
+  rintro ⟨p', q'⟩ ⟨x, y, hx, hy, h, hpq'⟩
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj hpq'
+  have hxy : x * y ≠ 0 := mul_ne_zero hx hy
+  have hpq : (x * y).order = x.order + y.order := order_mul' hx hy
+  have hc : ∀ m : ℝ, (single t (2 : ℂ)).coeff m + x.coeff m + y.coeff m + (x * y).coeff m = 0 := by
+    intro m
+    have h' := congrArg (fun z : Series => z.coeff m) h
+    simpa only [coeff_add, coeff_zero] using h'
+  have A : ¬ (t < x.order ∧ t < y.order ∧ t < x.order + y.order) := by
+    rintro ⟨h1, h2, h3⟩
+    have h' := hc t
+    have e1 : x.coeff t = 0 := coeff_eq_zero_of_lt_order h1
+    have e2 : y.coeff t = 0 := coeff_eq_zero_of_lt_order h2
+    have e3 : (x * y).coeff t = 0 := coeff_eq_zero_of_lt_order (hpq.symm ▸ h3)
+    rw [coeff_single_same, e1, e2, e3] at h'
+    norm_num at h'
+  have B : ¬ (x.order < t ∧ x.order < y.order ∧ x.order < x.order + y.order) := by
+    rintro ⟨h1, h2, h3⟩
+    have h' := hc x.order
+    have e2 : y.coeff x.order = 0 := coeff_eq_zero_of_lt_order h2
+    have e3 : (x * y).coeff x.order = 0 := coeff_eq_zero_of_lt_order (hpq.symm ▸ h3)
+    rw [coeff_single_of_ne h1.ne, e2, e3, zero_add, add_zero, add_zero] at h'
+    exact coeff_order_eq_zero.not.2 hx h'
+  have C : ¬ (y.order < t ∧ y.order < x.order ∧ y.order < x.order + y.order) := by
+    rintro ⟨h1, h2, h3⟩
+    have h' := hc y.order
+    have e2 : x.coeff y.order = 0 := coeff_eq_zero_of_lt_order h2
+    have e3 : (x * y).coeff y.order = 0 := coeff_eq_zero_of_lt_order (hpq.symm ▸ h3)
+    rw [coeff_single_of_ne h1.ne, e2, e3, zero_add, zero_add, add_zero] at h'
+    exact coeff_order_eq_zero.not.2 hy h'
+  have D : ¬ (x.order + y.order < t ∧ x.order + y.order < x.order ∧
+      x.order + y.order < y.order) := by
+    rintro ⟨h1, h2, h3⟩
+    have h' := hc (x * y).order
+    have e0 : (x * y).order ≠ t := by rw [hpq]; exact h1.ne
+    have e1 : x.coeff (x * y).order = 0 := coeff_eq_zero_of_lt_order (hpq.symm ▸ h2)
+    have e2 : y.coeff (x * y).order = 0 := coeff_eq_zero_of_lt_order (hpq.symm ▸ h3)
+    rw [coeff_single_of_ne e0, e1, e2, zero_add, zero_add, zero_add] at h'
+    exact coeff_order_eq_zero.not.2 hxy h'
+  exact arith t x.order y.order ht A B C D
 
-private lemma top_sub_of_gt {x y : Series} {u v : ℝ}
-    (hx : x.orderTop = (u : WithTop ℝ)) (hy : y.orderTop = (v : WithTop ℝ)) (h : v < u) :
-    (x - y).orderTop = (v : WithTop ℝ) := by
-  calc
-    (x - y).orderTop = (-(y - x)).orderTop := by rw [neg_sub]
-    _ = (y - x).orderTop := orderTop_neg
-    _ = (v : WithTop ℝ) := top_sub_of_lt hy hx h
+theorem mem_trop (c x : Series) (hx : x ≠ 0) (h1 : 1 + x ≠ 0) (hc : c + x ≠ 0) :
+    (x.order, (c + x).order - (1 + x).order) ∈ tropicalization c := by
+  have hy : -(c + x) * (1 + x)⁻¹ ≠ 0 := mul_ne_zero (neg_ne_zero.mpr hc) (inv_ne_zero h1)
+  have key : -(c + x) * (1 + x)⁻¹ * (1 + x) = -(c + x) := by
+    rw [mul_assoc, inv_mul_cancel₀ h1, mul_one]
+  refine ⟨x, -(c + x) * (1 + x)⁻¹, hx, hy, ?_, ?_⟩
+  · have e : c + x + -(c + x) * (1 + x)⁻¹ + x * (-(c + x) * (1 + x)⁻¹) =
+        (c + x) + -(c + x) * (1 + x)⁻¹ * (1 + x) := by ring
+    rw [e, key, add_neg_cancel]
+  · have h2 := order_mul' hy h1
+    rw [key, order_neg] at h2
+    rw [h2, add_sub_cancel_right]
 
-private lemma top_add_lower {x y : Series} {u v w : ℝ}
-    (hx : x.orderTop = (u : WithTop ℝ)) (hy : y.orderTop = (v : WithTop ℝ))
-    (hz : (x + y).orderTop = (w : WithTop ℝ)) :
-    min u v ≤ w := by
-  have H := min_orderTop_le_orderTop_add (x := x) (y := y)
-  rw [hx, hy, hz, ← WithTop.coe_min] at H
-  exact WithTop.coe_le_coe.mp H
+theorem trop_swap (c : Series) (p q : ℝ) (h : (p, q) ∈ tropicalization c) :
+    (q, p) ∈ tropicalization c := by
+  obtain ⟨x, y, hx, hy, h, hpq⟩ := h
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj hpq
+  exact ⟨y, x, hy, hx, by rw [← h]; ring, rfl⟩
 
-private lemma top_one : (1 : Series).orderTop = ((0 : ℝ) : WithTop ℝ) :=
-  orderTop_one
+theorem lemA (t p : ℝ) (ht : 0 ≤ t) (hp : p ≤ 0) :
+    (p, 0) ∈ tropicalization (single t (2 : ℂ)) := by
+  have hx : (single p (1 : ℂ) : Series) ≠ 0 := single_ne_zero one_ne_zero
+  have ox : (single p (1 : ℂ) : Series).order = p := order_single one_ne_zero
+  obtain ⟨h1, o1⟩ := order_eq_of (z := 1 + single p (1 : ℂ)) (g := p)
+    (by rw [coeff_add, coeff_one, coeff_single_same]; split_ifs <;> norm_num)
+    (fun h hh => by
+      rw [coeff_add, coeff_one, coeff_single_of_ne hh.ne, if_neg (lt_of_lt_of_le hh hp).ne]
+      norm_num)
+  obtain ⟨hc, oc⟩ := order_eq_of (z := single t (2 : ℂ) + single p (1 : ℂ)) (g := p)
+    (by rw [coeff_add, coeff_single, coeff_single_same]; split_ifs <;> norm_num)
+    (fun h hh => by
+      rw [coeff_add, coeff_single_of_ne hh.ne,
+        coeff_single_of_ne (lt_of_lt_of_le hh (hp.trans ht)).ne]
+      norm_num)
+  have := mem_trop _ _ hx h1 hc
+  rw [ox, o1, oc, sub_self] at this
+  exact this
 
-private lemma forward {t : ℝ} (ht : 0 ≤ t) {x y : Series} (hx : x ≠ 0) (hy : y ≠ 0)
-    (h : (1 + x) * y = monomial t - x) : (x.order, y.order) ∈ localSmoothing t := by
-  change (x.order ≤ 0 ∧ y.order = 0) ∨
-    (x.order = 0 ∧ y.order ≤ 0) ∨
-    (0 ≤ x.order ∧ x.order ≤ t ∧ y.order = x.order) ∨
-    (t ≤ x.order ∧ y.order = t) ∨ (x.order = t ∧ t ≤ y.order)
-  have hxt : x.orderTop = (x.order : WithTop ℝ) := finite_order.mpr ⟨hx, rfl⟩
-  have hdt := fun (u : ℝ) (ho : (1 + x).orderTop = (u : WithTop ℝ)) =>
-    finite_order.mp ho
-  have hnt := fun (u : ℝ) (ho : (monomial t - x).orderTop = (u : WithTop ℝ)) =>
-    finite_order.mp ho
-  have he := congrArg HahnSeries.order h
-  rcases lt_trichotomy x.order 0 with hu | hu | hu
-  · have hd := hdt _ (by rw [add_comm]; exact top_add_of_lt hxt top_one hu)
-    have hn := hnt _ (top_sub_of_gt (top_monomial t) hxt (lt_of_lt_of_le hu ht))
-    rw [HahnSeries.order_mul hd.1 hy, hd.2, hn.2] at he
-    exact Or.inl ⟨hu.le, by linarith⟩
-  · by_cases ht0 : t = 0
-    · rcases le_total y.order 0 with hv | hv
-      · exact Or.inr (Or.inl ⟨hu, hv⟩)
-      · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hu.trans ht0.symm, ht0 ▸ hv⟩)))
-    · have hn := hnt _ (top_sub_of_gt (top_monomial t) hxt (by rw [hu]; exact lt_of_le_of_ne ht (Ne.symm ht0)))
-      have hd : 1 + x ≠ 0 := by intro h0; apply hn.1; rw [← h, h0, zero_mul]
-      have hl := top_add_lower top_one hxt (finite_order.mpr ⟨hd, rfl⟩)
-      rw [HahnSeries.order_mul hd hy, hn.2] at he
-      rw [hu, min_self] at hl
-      exact Or.inr (Or.inl ⟨hu, by linarith⟩)
-  · have hd := hdt _ (top_add_of_lt top_one hxt hu)
-    rw [HahnSeries.order_mul hd.1 hy, hd.2, zero_add] at he
-    rcases lt_trichotomy x.order t with hut | hut | hut
-    · have hn := hnt _ (top_sub_of_gt (top_monomial t) hxt hut)
-      exact Or.inr (Or.inr (Or.inl ⟨hu.le, hut.le, he.trans hn.2⟩))
-    · have hn : monomial t - x ≠ 0 := by
-        rw [← h]; exact mul_ne_zero hd.1 hy
-      have hneg : (-x).orderTop = (x.order : WithTop ℝ) := by simpa using hxt
-      have hl : min t x.order ≤ (monomial t - x).order := by
-        apply top_add_lower (top_monomial t) hneg
-        simpa only [sub_eq_add_neg] using (finite_order.mpr ⟨hn, rfl⟩)
-      rw [hut, min_self, ← he] at hl
-      exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hut, hl⟩)))
-    · have hn := hnt _ (top_sub_of_lt (top_monomial t) hxt hut)
-      exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hut.le, he.trans hn.2⟩)))
+theorem lemB (t p : ℝ) (hp : 0 < p) (hpt : p ≤ t) :
+    (p, p) ∈ tropicalization (single t (2 : ℂ)) := by
+  have hx : (single p (1 : ℂ) : Series) ≠ 0 := single_ne_zero one_ne_zero
+  have ox : (single p (1 : ℂ) : Series).order = p := order_single one_ne_zero
+  obtain ⟨h1, o1⟩ := order_eq_of (z := 1 + single p (1 : ℂ)) (g := 0)
+    (by rw [coeff_add, coeff_one, coeff_single_of_ne hp.ne, if_pos rfl]; norm_num)
+    (fun h hh => by
+      rw [coeff_add, coeff_one, coeff_single_of_ne (hh.trans hp).ne, if_neg hh.ne]
+      norm_num)
+  obtain ⟨hc, oc⟩ := order_eq_of (z := single t (2 : ℂ) + single p (1 : ℂ)) (g := p)
+    (by rw [coeff_add, coeff_single, coeff_single_same]; split_ifs <;> norm_num)
+    (fun h hh => by
+      rw [coeff_add, coeff_single_of_ne hh.ne,
+        coeff_single_of_ne (lt_of_lt_of_le hh hpt).ne]
+      norm_num)
+  have := mem_trop _ _ hx h1 hc
+  rw [ox, o1, oc, sub_zero] at this
+  exact this
 
-private lemma lift {t u v d : ℝ} {x : Series} (hx : x.orderTop = (u : WithTop ℝ))
-    (hd : (1 + x).orderTop = (d : WithTop ℝ))
-    (hn : (monomial t - x).orderTop = ((d + v : ℝ) : WithTop ℝ)) :
-    (u, v) ∈ tropicalization (-monomial t) := by
-  obtain ⟨hxn, hxo⟩ := finite_order.mp hx
-  obtain ⟨hdn, hdo⟩ := finite_order.mp hd
-  obtain ⟨hnn, hno⟩ := finite_order.mp hn
-  let y := (monomial t - x) / (1 + x)
-  have hyn : y ≠ 0 := div_ne_zero hnn hdn
-  have hy : (1 + x) * y = monomial t - x := by
-    dsimp [y]
-    rw [mul_comm, div_mul_cancel₀ _ hdn]
-  have hyo := congrArg HahnSeries.order hy
-  rw [HahnSeries.order_mul hdn hyn, hdo, hno] at hyo
-  refine ⟨x, y, hxn, hyn, ?_, Prod.ext hxo (by dsimp; linarith)⟩
-  linear_combination hy
+theorem lemC (t q : ℝ) (ht : 0 ≤ t) (hq : t < q) :
+    (t, q) ∈ tropicalization (single t (2 : ℂ)) := by
+  obtain ⟨hx, ox⟩ := order_eq_of (z := single t (-2 : ℂ) + single q (1 : ℂ)) (g := t)
+    (by rw [coeff_add, coeff_single_same, coeff_single_of_ne hq.ne]; norm_num)
+    (fun h hh => by
+      rw [coeff_add, coeff_single_of_ne hh.ne, coeff_single_of_ne (hh.trans hq).ne]
+      norm_num)
+  obtain ⟨h1, o1⟩ := order_eq_of (z := 1 + (single t (-2 : ℂ) + single q (1 : ℂ))) (g := 0)
+    (by
+      rw [coeff_add, coeff_add, coeff_one, coeff_single,
+        coeff_single_of_ne (lt_of_le_of_lt ht hq).ne, if_pos rfl]
+      split_ifs <;> norm_num)
+    (fun h hh => by
+      rw [coeff_add, coeff_add, coeff_one, coeff_single_of_ne (lt_of_lt_of_le hh ht).ne,
+        coeff_single_of_ne (hh.trans (lt_of_le_of_lt ht hq)).ne, if_neg hh.ne]
+      norm_num)
+  obtain ⟨hc, oc⟩ := order_eq_of
+    (z := single t (2 : ℂ) + (single t (-2 : ℂ) + single q (1 : ℂ))) (g := q)
+    (by
+      rw [coeff_add, coeff_add, coeff_single_of_ne hq.ne', coeff_single_of_ne hq.ne',
+        coeff_single_same]
+      norm_num)
+    (fun h hh => by
+      rw [coeff_add, coeff_add, coeff_single, coeff_single, coeff_single_of_ne hh.ne]
+      split_ifs <;> norm_num)
+  have := mem_trop _ _ hx h1 hc
+  rw [ox, o1, oc, sub_zero] at this
+  exact this
 
-private lemma top_two : (HahnSeries.single (0 : ℝ) (2 : ℂ)).orderTop =
-    ((0 : ℝ) : WithTop ℝ) := orderTop_single (by norm_num)
+theorem lemE (t q : ℝ) (ht : 0 ≤ t) (hq : t ≤ q) :
+    (t, q) ∈ tropicalization (single t (2 : ℂ)) := by
+  rcases hq.eq_or_lt with rfl | hq
+  · rcases ht.eq_or_lt with rfl | ht
+    · exact lemA 0 0 le_rfl le_rfl
+    · exact lemB t t ht le_rfl
+  · exact lemC t q ht hq
 
-private lemma one_add_single_one (s : ℝ) :
-    monomial s + monomial s = HahnSeries.single s (2 : ℂ) := by
-  unfold monomial
-  rw [← HahnSeries.single_add]
-  norm_num
-
-private lemma midpoint {t : ℝ} (ht : 0 ≤ t) :
-    ((0 : ℝ), (0 : ℝ)) ∈ tropicalization (-monomial t) := by
-  let x : Series := HahnSeries.single 0 2
-  apply lift (x := x) (d := 0) top_two
-  · change (1 + HahnSeries.single 0 (2 : ℂ) : Series).orderTop =
-      ((0 : ℝ) : WithTop ℝ)
-    rw [← HahnSeries.single_zero_one, ← HahnSeries.single_add]
-    exact orderTop_single (by norm_num)
-  · rw [zero_add]
-    rcases ht.eq_or_lt with ht | ht
-    · subst t
-      change (monomial 0 - HahnSeries.single 0 (2 : ℂ)).orderTop =
-        ((0 : ℝ) : WithTop ℝ)
-      unfold monomial
-      rw [← HahnSeries.single_sub]
-      exact orderTop_single (by norm_num)
-    · exact top_sub_of_gt (top_monomial t) top_two ht
-
-private lemma lift_first {t u : ℝ} (ht : 0 ≤ t) (hu : u ≤ 0) :
-    (u, (0 : ℝ)) ∈ tropicalization (-monomial t) := by
-  rcases hu.eq_or_lt with rfl | hu
-  · exact midpoint ht
-  apply lift (d := u) (top_monomial u)
-  · rw [add_comm]
-    exact top_add_of_lt (top_monomial u) top_one hu
-  · rw [add_zero]
-    exact top_sub_of_gt (top_monomial t) (top_monomial u) (lt_of_lt_of_le hu ht)
-
-private lemma lift_diagonal {t u : ℝ} (hu : 0 < u) (hut : u < t) :
-    (u, u) ∈ tropicalization (-monomial t) := by
-  apply lift (d := 0) (top_monomial u)
-  · exact top_add_of_lt top_one (top_monomial u) hu
-  · rw [zero_add]
-    exact top_sub_of_gt (top_monomial t) (top_monomial u) hut
-
-private lemma lift_last {t v : ℝ} (ht : 0 ≤ t) (hv : t ≤ v) :
-    (t, v) ∈ tropicalization (-monomial t) := by
-  rcases hv.eq_or_lt with rfl | hv
-  · rcases ht.eq_or_lt with ht | ht
-    · subst t
-      exact midpoint le_rfl
-    · have hx : (-monomial t).orderTop = (t : WithTop ℝ) := by
-        simpa using top_monomial t
-      apply lift (d := 0) hx
-      · exact top_add_of_lt top_one hx ht
-      · rw [zero_add, sub_neg_eq_add, one_add_single_one]
-        exact orderTop_single (by norm_num)
-  · let x := monomial t - monomial v
-    have hx : x.orderTop = (t : WithTop ℝ) :=
-      top_sub_of_lt (top_monomial t) (top_monomial v) hv
-    apply lift (d := 0) hx
-    · rcases ht.eq_or_lt with ht | ht
-      · subst t
-        have h : 1 + x = HahnSeries.single (0 : ℝ) (2 : ℂ) - monomial v := by
-          dsimp [x]
-          have he : monomial 0 = (1 : Series) := HahnSeries.single_zero_one
-          rw [← one_add_single_one, he]
-          ring
-        rw [h]
-        exact top_sub_of_lt top_two (top_monomial v) hv
-      · exact top_add_of_lt top_one hx ht
-    · have h : monomial t - x = monomial v := by dsimp [x]; ring
-      rw [h, zero_add]
-      exact top_monomial v
-
-private lemma swap {c : Series} {u v : ℝ} (h : (u, v) ∈ tropicalization c) :
-    (v, u) ∈ tropicalization c := by
-  obtain ⟨x, y, hx, hy, he, hp⟩ := h
-  refine ⟨y, x, hy, hx, ?_, congrArg Prod.swap hp⟩
-  simpa [mul_comm, add_right_comm] using he
-
-lemma tropicalization_neg_monomial {t : ℝ} (ht : 0 ≤ t) :
-    tropicalization (-monomial t) = localSmoothing t := by
-  ext ⟨u,v⟩
-  constructor
-  · rintro ⟨x, y, hx, hy, h, hp⟩
-    rw [← hp]
-    apply forward ht hx hy
-    linear_combination h
-  · intro h
-    change (u ≤ 0 ∧ v = 0) ∨ (u = 0 ∧ v ≤ 0) ∨
-      (0 ≤ u ∧ u ≤ t ∧ v = u) ∨ (t ≤ u ∧ v = t) ∨ (u = t ∧ t ≤ v) at h
-    rcases h with ⟨hu, rfl⟩ | ⟨rfl, hv⟩ | ⟨hu, hut, rfl⟩ | ⟨hu, rfl⟩ | ⟨rfl, hv⟩
-    · exact lift_first ht hu
-    · exact swap (lift_first ht hv)
-    · rcases hu.eq_or_lt with hu | hu
-      · rw [← hu]
-        exact midpoint ht
-      · rcases hut.eq_or_lt with rfl | hut
-        · exact lift_last ht le_rfl
-        · exact lift_diagonal hu hut
-    · exact swap (lift_last ht hu)
-    · exact lift_last ht hv
+theorem trop_sup (t : ℝ) (ht : 0 ≤ t) :
+    localSmoothing t ⊆ tropicalization (single t (2 : ℂ)) := by
+  rintro ⟨p, q⟩ h
+  have h' : (p ≤ 0 ∧ q = 0) ∨ (p = 0 ∧ q ≤ 0) ∨ (0 ≤ p ∧ p ≤ t ∧ q = p) ∨ (t ≤ p ∧ q = t) ∨
+      (p = t ∧ t ≤ q) := h
+  rcases h' with ⟨h1, rfl⟩ | ⟨rfl, h2⟩ | ⟨h1, h2, rfl⟩ | ⟨h1, rfl⟩ | ⟨rfl, h2⟩
+  · exact lemA t p ht h1
+  · exact trop_swap _ _ _ (lemA t q ht h2)
+  · rcases h1.eq_or_lt with rfl | h1
+    · exact lemA t 0 ht le_rfl
+    · exact lemB t q h1 h2
+  · exact trop_swap _ _ _ (lemE q p ht h1)
+  · exact lemE p q ht h2
 
 end OMA.P_mo_120786
 
+open OMA.S_mo_120786 OMA.P_mo_120786 in
+/-- The constant coefficient `a = 2` has the prescribed tropicalization for every `t ≥ 0`
+(orders of explicit solutions and the tropical minimum-attained-twice argument), but
+`HasNode c` forces `c = 1`. -/
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_120786.main) := by
   intro h
-  have hn := h (fun _ => (-1 : ℂ)) (fun _ _ => by norm_num)
-    (fun s _ => by
-      apply Continuous.continuousWithinAt
+  have hn : HasNode (2 : ℂ) := by
+    refine h (fun _ => 2) (fun _ _ => two_ne_zero) ?_ ?_
+    · intro s hs
       unfold complexCoeff
-      fun_prop)
-    (fun t ht => by
-      rw [HahnSeries.single_neg]
-      exact OMA.P_mo_120786.tropicalization_neg_monomial ht)
-  obtain ⟨x, y, _, _, hf, hy, hx⟩ := hn
-  have hye : y = -1 := by linear_combination hy
-  have hxe : x = -1 := by linear_combination hx
-  rw [hxe, hye] at hf
-  norm_num at hf
+      exact Continuous.continuousWithinAt (by fun_prop)
+    · intro t ht
+      exact Set.Subset.antisymm (trop_sub t ht) (trop_sup t ht)
+  obtain ⟨x, y, hx, hy, h1, h2, h3⟩ := hn
+  have hx' : x = -1 := by linear_combination h3
+  have hy' : y = -1 := by linear_combination h2
+  subst hx' hy'
+  norm_num at h1
