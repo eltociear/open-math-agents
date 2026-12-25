@@ -1,6 +1,8 @@
 import OMAStatements.S_mo_136724
 import Mathlib
 
+-- Credit: @pankajarm
+
 namespace OMA.P_mo_136724
 open OMA.S_mo_136724 Real
 
